@@ -91,9 +91,14 @@ export default function StaffList() {
         </div>
 
         <div class="pt-4 border-t border-slate-100 mt-4">
-          <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider">Assigned Mandir</p>
+          <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider">Assigned Mandir/Dham</p>
           <p class="text-maroon font-medium text-sm mt-1">
-            ${person.employment?.assignedMandir ? `${person.employment.assignedMandir.name} (${person.employment.assignedMandir.city})` : 'Unassigned'}
+            ${person.employment?.assignedMandir 
+                ? `Mandir: ${person.employment.assignedMandir.name} (${person.employment.assignedMandir.city || 'N/A'})` 
+                : person.employment?.assignedDham 
+                    ? `Dham: ${person.employment.assignedDham.name} (${person.employment.assignedDham.city || 'N/A'})`
+                    : 'Global Sevadar'
+            }
           </p>
         </div>
 
@@ -178,7 +183,7 @@ export default function StaffList() {
               <tr className="bg-premium /50 border-b border-gold/20 text-gold text-xs uppercase tracking-wider font-bold">
                 <th className="p-4">Name</th>
                 <th className="p-4">Role</th>
-                <th className="p-4">Assigned Mandir</th>
+                <th className="p-4">Assigned Mandir/Dham</th>
                 <th className="p-4">Phone</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-center">Action</th>
@@ -212,7 +217,13 @@ export default function StaffList() {
                       </span>
                     </td>
                     <td className="p-4 text-maroon-darker/70">
-                      {person.employment?.assignedMandir?.name || <span className="text-slate-400 italic">Unassigned</span>}
+                      {person.employment?.assignedMandir ? (
+                        <span><span className="text-xs text-maroon-darker/50 uppercase font-bold mr-1">Mandir:</span>{person.employment.assignedMandir.name}</span>
+                      ) : person.employment?.assignedDham ? (
+                        <span><span className="text-xs text-maroon-darker/50 uppercase font-bold mr-1">Dham:</span>{person.employment.assignedDham.name}</span>
+                      ) : (
+                        <span className="text-gold font-bold bg-gold/10 px-2 py-1 rounded-md text-xs">Global Sevadar</span>
+                      )}
                     </td>
                     <td className="p-4 text-maroon-darker/70">{person.contact?.phone}</td>
                     <td className="p-4">

@@ -3,6 +3,7 @@ import { Menu, LogOut, Bell, Sun, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import Swal from 'sweetalert2';
+import EntitySelector from './EntitySelector';
 
 export default function Header({ toggleSidebar }) {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ export default function Header({ toggleSidebar }) {
         if (localStorage.getItem('user-email')) localStorage.removeItem('user-email');
         if (localStorage.getItem('mandir_id')) localStorage.removeItem('mandir_id');
         if (localStorage.getItem('dham_id')) localStorage.removeItem('dham_id');
+        if (localStorage.getItem('is_global_staff')) localStorage.removeItem('is_global_staff');
         navigate('/login');
       }
     });
@@ -39,7 +41,6 @@ export default function Header({ toggleSidebar }) {
         >
           <Menu size={24} />
         </button>
-        {/* <h2 className="text-xl font-semibold text-slate-800 dark:text-white hidden sm:block">Staff Portal</h2> */}
       </div>
 
       <div className="flex items-center gap-4">

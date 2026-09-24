@@ -18,7 +18,11 @@ export default function GroupBookings() {
 
   const fetchBookings = async () => {
     try {
-      const res = await api.get('/bulk-bookings');
+      const entityName = localStorage.getItem('entity_name');
+      const params = {};
+      if (entityName) params.entityName = entityName;
+
+      const res = await api.get('/bulk-bookings', { params });
       setBookings(res.data.data);
     } catch (error) {
       console.error('Failed to fetch group bookings', error);
@@ -30,6 +34,12 @@ export default function GroupBookings() {
 
   useEffect(() => {
     fetchBookings();
+    
+    const handleEntityChange = () => {
+      fetchBookings();
+    };
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
   }, []);
 
   const handleOpenQuoteModal = (booking) => {

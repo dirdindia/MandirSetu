@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, User, ChevronDown, LogOut, Package, Settings } from 'lucide-react';
+import { ShoppingCart, User, ChevronDown, LogOut, Package, Settings, CalendarDays, Ticket } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
 
@@ -136,6 +136,12 @@ export default function Header() {
                     <Link to="/orders" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
                       <Package size={16} className="text-slate-400" /> My Orders
                     </Link>
+                    <Link to="/my-bookings" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
+                      <CalendarDays size={16} className="text-slate-400" /> My Bookings
+                    </Link>
+                    <Link to="/my-event-bookings" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
+                      <Ticket size={16} className="text-slate-400" /> My Event Bookings
+                    </Link>
                     <Link to="/change-password" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
                       <Settings size={16} className="text-slate-400" /> Change Password
                     </Link>
@@ -257,6 +263,20 @@ export default function Header() {
                   className="w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2"
                 >
                   <Package size={16} /> My Orders
+                </Link>
+                <Link
+                  to="/my-bookings"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2"
+                >
+                  <CalendarDays size={16} /> My Bookings
+                </Link>
+                <Link
+                  to="/my-event-bookings"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2"
+                >
+                  <Ticket size={16} /> My Event Bookings
                 </Link>
                 <Link
                   to="/change-password"

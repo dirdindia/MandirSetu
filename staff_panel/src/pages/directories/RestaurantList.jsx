@@ -14,12 +14,14 @@ export default function RestaurantList() {
     try {
       const profileRes = await api.get('/staff/me');
       const profile = profileRes.data?.data;
-      let query = '';
+      let queryParams = [];
       if (profile?.employment?.assignedMandir) {
-        query = `?mandir=${profile.employment.assignedMandir._id || profile.employment.assignedMandir}`;
+        queryParams.push(`mandir=${profile.employment.assignedMandir._id || profile.employment.assignedMandir}`);
       } else if (profile?.employment?.assignedDham) {
-        query = `?dham=${profile.employment.assignedDham._id || profile.employment.assignedDham}`;
+        queryParams.push(`dham=${profile.employment.assignedDham._id || profile.employment.assignedDham}`);
       }
+      
+      const query = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
 
       const res = await api.get(`/restaurants${query}`);
       if (res.data && res.data.data) {

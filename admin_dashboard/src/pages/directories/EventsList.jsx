@@ -63,6 +63,7 @@ export default function EventsList() {
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Event</th>
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Date & Time</th>
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Category</th>
+                <th className="p-4 text-sm font-semibold text-maroon-darker/60">Booking Details</th>
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Actions</th>
               </tr>
             </thead>
@@ -73,7 +74,7 @@ export default function EventsList() {
                 <tr><td colSpan="4" className="p-8 text-center text-maroon-darker/60">No events found.</td></tr>
               ) : (
                 filteredEvents.map(event => (
-                  <tr key={event._id} className="border-b border-gold/10 hover:bg-premium hover:bg-gold/10/50 transition-colors">
+                  <tr key={event._id} className="border-b border-gold/10 hover:bg-premium transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-4">
                         <img src={event.image} alt={event.title} className="w-16 h-16 rounded-lg object-cover bg-slate-200" />
@@ -90,9 +91,21 @@ export default function EventsList() {
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="px-3 py-1 bg-gold/20 text-maroon dark:bg-maroon/20 dark:text-gold rounded-full text-xs font-medium">
+                      <span className="px-3 py-1 bg-gold/20 text-maroon rounded-full text-xs font-medium">
                         {event.category}
                       </span>
+                    </td>
+                    <td className="p-4">
+                      {event.isBookingAvailable ? (
+                        <div className="flex flex-col gap-1 text-sm">
+                          <span className="font-semibold text-green-600">Available (₹{event.ticketPrice})</span>
+                          <span className="text-xs text-slate-500">
+                            {event.totalSeats - (event.bookedSeats || 0)} / {event.totalSeats} Seats left
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-slate-400">No Booking</span>
+                      )}
                     </td>
                     <td className="p-4">
                       <button 

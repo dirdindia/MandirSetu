@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
-import { Building, MapPin, Search, Star, Hotel, Store, Coffee, Landmark } from 'lucide-react';
+import { Building, MapPin, Search, Star, Hotel, Store, Coffee, Landmark, Users } from 'lucide-react';
 
 export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
-  const [activeTab, setActiveTab] = useState(dhamId ? 'mandirs' : 'hotels'); // 'mandirs', 'hotels', 'ashrams', 'restaurants', 'shops', 'tours'
+  const [activeTab, setActiveTab] = useState(dhamId ? 'mandirs' : 'hotels'); // 'mandirs', 'hotels', 'ashrams', 'restaurants', 'shops', 'local-vendors', 'tours'
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   
@@ -17,6 +17,7 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
     { id: 'hotels', label: 'Hotels', icon: <Hotel size={18} /> },
     { id: 'ashrams', label: 'Ashrams', icon: <Building size={18} /> },
     { id: 'restaurants', label: 'Restaurants', icon: <Coffee size={18} /> },
+    { id: 'local-vendors', label: 'Local Vendors', icon: <Users size={18} /> },
     { id: 'shops', label: 'Prasad & Shops', icon: <Store size={18} /> },
     { id: 'tours', label: 'Yatra & Tours', icon: <MapPin size={18} />, disabled: true }
   ];
@@ -42,7 +43,7 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
         if (dhamId) query += `&dham=${dhamId}`;
       }
 
-      const endpoint = tab === 'shops' ? '/ecommerce/products' : `/${tab}`;
+      const endpoint = tab === 'shops' ? '/ecommerce/products' : tab === 'local-vendors' ? '/local-vendors' : `/${tab}`;
       const res = await api.get(`${endpoint}${query}`);
       
       if (res.data && res.data.data) {
@@ -72,7 +73,16 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
   return (
     <div className="w-full">
       {/* Circular Tabs Row */}
-      <div className="flex flex-wrap justify-center gap-6 sm:gap-10 mb-12">
+      {/* Circular Tabs Row */}
+      <div 
+        className="flex overflow-x-auto gap-4 sm:gap-6 md:gap-8 mb-12 pb-4 snap-x snap-mandatory justify-start md:justify-center px-4 hide-scrollbar w-full"
+        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+      >
+        <style>{`
+          .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+          }
+        `}</style>
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const colors = ['text-orange-600', 'text-yellow-600', 'text-red-600', 'text-blue-600', 'text-green-600', 'text-purple-600'];
@@ -88,17 +98,17 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
                 }
               }}
               disabled={tab.disabled}
-              className={`flex flex-col items-center gap-4 group cursor-pointer ${tab.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`flex flex-col items-center gap-3 sm:gap-4 group cursor-pointer flex-shrink-0 snap-center w-24 sm:w-32 ${tab.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {/* Ornate Circular Icon Container */}
-              <div className={`w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 shadow-xl transition-all duration-300 ${!tab.disabled ? 'group-hover:scale-110' : ''} ${isActive ? 'bg-gradient-to-br from-maroon to-[#5a1617] scale-105' : 'bg-gradient-to-br from-[#dfba6b] to-[#c09642]'}`}>
+              <div className={`w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 shadow-xl transition-all duration-300 mx-auto ${!tab.disabled ? 'group-hover:scale-110' : ''} ${isActive ? 'bg-gradient-to-br from-maroon to-[#5a1617] scale-105' : 'bg-gradient-to-br from-[#dfba6b] to-[#c09642]'}`}>
                 <div className="w-full h-full bg-premium rounded-full border-2 border-white flex items-center justify-center">
                   <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#fcf7ed] flex items-center justify-center ${isActive ? 'text-maroon' : colorClass} shadow-inner`}>
                      {React.cloneElement(tab.icon, { size: 32 })}
                   </div>
                 </div>
               </div>
-              <span className={`font-serif font-bold text-sm sm:text-lg uppercase tracking-wider ${isActive ? 'text-maroon' : 'text-[#5a1617]'}`}>
+              <span className={`font-serif font-bold text-xs sm:text-sm uppercase tracking-wider text-center px-1 leading-tight ${isActive ? 'text-maroon' : 'text-[#5a1617]'}`}>
                 {tab.label}
                 {tab.disabled && <span className="block text-[10px] text-maroon/50 uppercase tracking-widest mt-1">Soon</span>}
               </span>

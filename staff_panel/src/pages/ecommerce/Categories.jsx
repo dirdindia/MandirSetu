@@ -26,13 +26,23 @@ export default function Categories() {
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   // In a real scenario, you'd get these from the logged-in staff user's context/auth token
   const mandir_id = localStorage.getItem('mandir_id') || ''; 
   const dham_id = localStorage.getItem('dham_id') || '';
 
   useEffect(() => {
-    fetchCategories();
+    const handleEntityChange = () => {
+      setRefreshTrigger(prev => prev + 1);
+    };
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
   }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [refreshTrigger]);
 
   const fetchCategories = async () => {
     setIsLoading(true);

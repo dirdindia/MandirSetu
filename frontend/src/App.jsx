@@ -21,6 +21,8 @@ import ServiceList from './pages/directories/ServiceList';
 import Profile from './pages/user/Profile';
 import GroupBooking from './pages/ecommerce/GroupBooking';
 import Orders from './pages/user/Orders';
+import MyBookings from './pages/user/MyBookings';
+import MyEventBookings from './pages/user/MyEventBookings';
 
 function App() {
   return (
@@ -48,6 +50,8 @@ function App() {
           <Route path="profile" element={<Profile />} />
           <Route path="group-booking" element={<GroupBooking />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="my-bookings" element={<MyBookings />} />
+          <Route path="my-event-bookings" element={<MyEventBookings />} />
         </Route>
       </Routes>
     </BrowserRouter>

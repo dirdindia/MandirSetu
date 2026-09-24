@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import api from '../../api';
 import { MapPin, Phone, Mail, Globe, Sparkles, BookOpen, Clock, Users, Calendar, Star, Navigation, Lightbulb } from 'lucide-react';
 import RelatedDirectoryTabs from '../../components/RelatedDirectoryTabs';
+import EventsSection from '../../components/EventsSection';
 
 export default function MandirDetail() {
   const { id } = useParams();
@@ -539,6 +540,9 @@ export default function MandirDetail() {
 
         </div>
       </section>
+
+      {/* Events & Kathas Section */}
+      <EventsSection entityId={temple._id} entityType="mandir" />
 
       {/* Gallery Section */}
       {temple.gallery && temple.gallery.length > 0 && (

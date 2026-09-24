@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarDays, Settings, X, ChevronLeft, ChevronRight, Landmark, UserPlus, List, ChevronDown, FolderOpen, ShoppingCart, Package, Tags, Ticket, ShoppingBag, PieChart, Undo2, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Settings, X, ChevronLeft, ChevronRight, Landmark, UserPlus, List, ChevronDown, FolderOpen, ShoppingCart, Package, Tags, Ticket, ShoppingBag, PieChart, Undo2, MessageSquare, Building, Home, Coffee, Store } from 'lucide-react';
 
 export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) {
   const location = useLocation();
@@ -8,7 +8,8 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
   const [expandedMenus, setExpandedMenus] = useState({
     'Directories': false,
     'Onboarding': false,
-    'E-Commerce': false
+    'E-Commerce': false,
+    'Bookings': false
   });
 
   const toggleMenu = (menuName) => {
@@ -43,6 +44,10 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Mandirs List', path: '/mandirs', icon: <Landmark size={16} /> },
         { name: 'Dhams List', path: '/dhams', icon: <Landmark size={16} /> },
+        { name: 'Hotels List', path: '/hotels', icon: <Building size={16} /> },
+        { name: 'Ashrams List', path: '/ashrams', icon: <Home size={16} /> },
+        { name: 'Restaurants List', path: '/restaurants', icon: <Coffee size={16} /> },
+        { name: 'Local Vendors List', path: '/local-vendors', icon: <Store size={16} /> },
         { name: 'Sevadar List', path: '/staff', icon: <Users size={16} /> },
         { name: 'Sevadar Requests', path: '/sevadar-requests', icon: <UserPlus size={16} /> },
         { name: 'Events List', path: '/events', icon: <CalendarDays size={16} /> }
@@ -54,12 +59,24 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Onboard Mandir', path: '/onboard-mandir', icon: <Landmark size={16} /> },
         { name: 'Onboard Dham', path: '/onboard-dham', icon: <Landmark size={16} /> },
+        { name: 'Onboard Hotel', path: '/onboard-hotel', icon: <Building size={16} /> },
+        { name: 'Onboard Ashram', path: '/onboard-ashram', icon: <Home size={16} /> },
+        { name: 'Onboard Restaurant', path: '/onboard-restaurant', icon: <Coffee size={16} /> },
+        { name: 'Onboard Local Vendor', path: '/onboard-local-vendor', icon: <Store size={16} /> },
         { name: 'Hire Staff', path: '/hire-staff', icon: <Users size={16} /> },
         { name: 'Create Event', path: '/create-event', icon: <CalendarDays size={16} /> }
       ]
     },
-    { name: 'Bookings', icon: <CalendarDays size={20} />, path: '/bookings' },
-    { name: 'Group Bookings', icon: <Users size={20} />, path: '/group-bookings' },
+    { 
+      name: 'Bookings', 
+      icon: <CalendarDays size={20} />, 
+      subItems: [
+        { name: 'Event Bookings', path: '/bookings/events', icon: <Ticket size={16} /> },
+        { name: 'Hotel Bookings', path: '/bookings/hotels', icon: <Building size={16} /> },
+        { name: 'Ashram Bookings', path: '/bookings/ashrams', icon: <Home size={16} /> },
+        { name: 'Group Bookings', path: '/group-bookings', icon: <Users size={16} /> },
+      ]
+    },
     { name: 'Settings', icon: <Settings size={20} />, path: '/settings' },
   ];
 

@@ -44,12 +44,23 @@ export default function Coupons() {
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   const mandir_id = localStorage.getItem('mandir_id') || ''; 
   const dham_id = localStorage.getItem('dham_id') || '';
 
   useEffect(() => {
+    const handleEntityChange = () => {
+      setRefreshTrigger(prev => prev + 1);
+      setCurrentPage(1);
+    };
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
+  }, []);
+
+  useEffect(() => {
     fetchCoupons();
-  }, [currentPage, searchQuery]);
+  }, [currentPage, searchQuery, refreshTrigger]);
 
   const loadCategoryOptions = async (inputValue) => {
     try {

@@ -18,14 +18,25 @@ export default function Orders() {
   
   const [expandedOrderId, setExpandedOrderId] = useState(null);
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   // Auth context for specific endpoints
   const mandir_id = localStorage.getItem('mandir_id') || ''; 
   const dham_id = localStorage.getItem('dham_id') || '';
 
   useEffect(() => {
+    const handleEntityChange = () => {
+      setRefreshTrigger(prev => prev + 1);
+      setPage(1);
+    };
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
+  }, []);
+
+  useEffect(() => {
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, searchQuery]);
+  }, [page, searchQuery, refreshTrigger]);
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarDays, Settings, X, ChevronLeft, ChevronRight, Landmark, UserPlus, ChevronDown, FolderOpen, Hotel, Utensils, Home, UserCheck, LogOut, Lock, UserCircle, ShoppingCart, Package, Tags, Ticket, ShoppingBag, PieChart, Undo2, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Settings, X, ChevronLeft, ChevronRight, Landmark, UserPlus, ChevronDown, FolderOpen, Building2, Utensils, Home, Store, PlusCircle, UserCheck, LogOut, Lock, UserCircle, ShoppingCart, Package, Tags, Ticket, ShoppingBag, PieChart, Undo2, MessageSquare } from 'lucide-react';
 
 export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleCollapse }) {
   const location = useLocation();
@@ -9,7 +9,8 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
   const [expandedMenus, setExpandedMenus] = useState({
     'Directories': false,
     'Onboarding': false,
-    'E-Commerce': false
+    'E-Commerce': false,
+    'Bookings': false
   });
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const navRef = useRef(null);
@@ -73,26 +74,34 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       name: 'Directories', 
       icon: <FolderOpen size={20} />, 
       subItems: [
-        
-        { name: 'Hotels', path: '/directories/hotels', icon: <Hotel size={16} /> },
+        { name: 'Hotels', path: '/directories/hotels', icon: <Building2 size={16} /> },
         { name: 'Restaurants', path: '/directories/restaurants', icon: <Utensils size={16} /> },
         { name: 'Ashrams', path: '/directories/ashrams', icon: <Home size={16} /> },
-        
-        
+        { name: 'Local Vendors', path: '/directories/local-vendors', icon: <Store size={16} /> },
+        { name: 'Events & Kathas', path: '/directories/events', icon: <CalendarDays size={16} /> },
       ]
     },
     { 
       name: 'Onboarding', 
       icon: <UserPlus size={20} />, 
       subItems: [
-        
-        { name: 'Hotel', path: '/onboarding/hotel', icon: <Hotel size={16} /> },
-        { name: 'Restaurant', path: '/onboarding/restaurant', icon: <Utensils size={16} /> },
-        { name: 'Ashram', path: '/onboarding/ashram', icon: <Home size={16} /> },
-       
+        { name: 'Hotel', path: '/onboarding/hotel', icon: <PlusCircle size={16} /> },
+        { name: 'Restaurant', path: '/onboarding/restaurant', icon: <PlusCircle size={16} /> },
+        { name: 'Ashram', path: '/onboarding/ashram', icon: <PlusCircle size={16} /> },
+        { name: 'Local Vendor', path: '/onboarding/local-vendor', icon: <PlusCircle size={16} /> },
+        { name: 'Event / Katha', path: '/onboarding/event', icon: <PlusCircle size={16} /> },
       ]
     },
-    { name: 'Group Bookings', icon: <CalendarDays size={20} />, path: '/group-bookings' },
+    { 
+      name: 'Bookings', 
+      icon: <CalendarDays size={20} />, 
+      subItems: [
+        { name: 'Event Bookings', path: '/bookings/events', icon: <Ticket size={16} /> },
+        { name: 'Hotel Bookings', path: '/bookings/hotels', icon: <Building2 size={16} /> },
+        { name: 'Ashram Bookings', path: '/bookings/ashrams', icon: <Home size={16} /> },
+        { name: 'Group Bookings', path: '/group-bookings', icon: <Users size={16} /> },
+      ]
+    },
     { name: 'Settings', icon: <Settings size={20} />, path: '/settings' },
   ];
 

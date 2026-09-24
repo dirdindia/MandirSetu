@@ -1,0 +1,311 @@
+import React, { useState, useEffect } from 'react';
+import axiosInstance from '../../api/axiosInstance';
+import { Search, Edit, Check, X, Eye, CalendarDays, MapPin, Users, Hotel, Loader2, ArrowRight } from 'lucide-react';
+
+export default function HotelRequests() {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  
+  // Modals state
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+  const [isAlternateModalOpen, setIsAlternateModalOpen] = useState(false);
+
+  // Form states
+  const [quoteData, setQuoteData] = useState({ quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
+  const [alternateData, setAlternateData] = useState({ proposedCheckInDate: '', proposedCheckOutDate: '', proposedRooms: '', proposedRoomType: '', quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
+
+  const fetchRequests = async () => {
+    try {
+      const params = {};
+      const mandir_id = localStorage.getItem('mandir_id');
+      const dham_id = localStorage.getItem('dham_id');
+      if (mandir_id) params.mandir = mandir_id;
+      if (dham_id) params.dham = dham_id;
+
+      const res = await axiosInstance.get('/hotel-bookings/staff-view', { params });
+      setRequests(res.data.data);
+    } catch (error) {
+      console.error('Error fetching hotel requests:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRequests();
+    
+    const handleEntityChange = () => fetchRequests();
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
+  }, []);
+
+  const handleSendQuote = async (e) => {
+    e.preventDefault();
+    try {
+      await axiosInstance.put(`/hotel-bookings/${selectedRequest._id}/send-quote`, quoteData);
+      setIsQuoteModalOpen(false);
+      fetchRequests();
+    } catch (error) {
+      console.error('Error sending quote:', error);
+      alert('Failed to send quote');
+    }
+  };
+
+  const handleProposeAlternate = async (e) => {
+    e.preventDefault();
+    try {
+      await axiosInstance.put(`/hotel-bookings/${selectedRequest._id}/propose-alternate`, alternateData);
+      setIsAlternateModalOpen(false);
+      fetchRequests();
+    } catch (error) {
+      console.error('Error proposing alternate:', error);
+      alert('Failed to propose alternate');
+    }
+  };
+
+  const handleStatusUpdate = async (id, status) => {
+    if (!window.confirm(`Are you sure you want to mark this as ${status}?`)) return;
+    try {
+      await axiosInstance.put(`/hotel-bookings/${id}/status`, { status });
+      fetchRequests();
+    } catch (error) {
+      console.error('Error updating status:', error);
+      alert('Failed to update status');
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'Pending Request': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'Alternate Proposed': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'Quote Sent': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'Confirmed': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Completed': return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'Cancelled': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-[calc(100vh-4rem)]">
+        <Loader2 className="w-8 h-8 animate-spin text-maroon" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-maroon-darker font-serif">Hotel Bookings</h1>
+          <p className="text-maroon-darker/60 mt-1">Manage room requests, send quotes, and propose alternates.</p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gold/20 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-premium border-b border-gold/20">
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Devotee</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Hotel</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Dates</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Rooms/Guests</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gold/10">
+              {requests.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="px-6 py-8 text-center text-maroon-darker/50">
+                    No booking requests found.
+                  </td>
+                </tr>
+              ) : (
+                requests.map((req) => (
+                  <tr key={req._id} className="hover:bg-gold/5 transition-colors group">
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-maroon-darker">{req.user?.name || 'Unknown'}</div>
+                      <div className="text-xs text-maroon-darker/60">{req.user?.phone}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-semibold text-maroon-darker flex items-center gap-1">
+                        <Hotel size={14} /> {req.hotel?.name || 'Unknown Hotel'}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-maroon-darker whitespace-nowrap">
+                        {formatDate(req.checkInDate)} <ArrowRight size={12} className="inline text-gold" /> {formatDate(req.checkOutDate)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-maroon-darker">
+                        {req.roomsRequired} Rooms ({req.guests.adults}A, {req.guests.children}C)
+                      </div>
+                      {req.roomType && <div className="text-xs text-maroon-darker/60 capitalize">{req.roomType}</div>}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(req.status)}`}>
+                        {req.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right space-x-2">
+                      {req.status === 'Pending Request' && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setSelectedRequest(req);
+                              setQuoteData({ quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
+                              setIsQuoteModalOpen(true);
+                            }}
+                            className="px-3 py-1.5 text-xs font-bold bg-maroon text-white rounded-lg hover:bg-maroon-darker transition-colors"
+                          >
+                            Send Quote
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedRequest(req);
+                              setAlternateData({ 
+                                proposedCheckInDate: req.checkInDate.split('T')[0], 
+                                proposedCheckOutDate: req.checkOutDate.split('T')[0], 
+                                proposedRooms: req.roomsRequired, 
+                                proposedRoomType: req.roomType || '',
+                                quotedTotalAmount: '', advanceRequired: '', staffMessage: '' 
+                              });
+                              setIsAlternateModalOpen(true);
+                            }}
+                            className="px-3 py-1.5 text-xs font-bold bg-white text-maroon border border-maroon rounded-lg hover:bg-maroon/5 transition-colors"
+                          >
+                            Propose Alternate
+                          </button>
+                        </>
+                      )}
+                      
+                      {req.status === 'Confirmed' && (
+                         <button
+                         onClick={() => handleStatusUpdate(req._id, 'Completed')}
+                         className="px-3 py-1.5 text-xs font-bold bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                       >
+                         Mark Completed
+                       </button>
+                      )}
+                      
+                      {(req.status === 'Pending Request' || req.status === 'Quote Sent' || req.status === 'Alternate Proposed') && (
+                         <button
+                         onClick={() => handleStatusUpdate(req._id, 'Cancelled')}
+                         className="px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+                       >
+                         Reject
+                       </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Send Quote Modal */}
+      {isQuoteModalOpen && selectedRequest && (
+        <div className="fixed inset-0 bg-maroon-darker/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-gold/20 flex justify-between items-center bg-premium">
+              <h3 className="font-bold text-maroon text-lg font-serif">Send Quote (Confirm)</h3>
+              <button onClick={() => setIsQuoteModalOpen(false)} className="text-maroon-darker/50 hover:text-maroon"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSendQuote} className="p-6 space-y-4">
+              <div className="text-sm text-maroon-darker/80 bg-gold/10 p-3 rounded-xl border border-gold/20">
+                Booking for <strong>{selectedRequest.user?.name}</strong> at <strong>{selectedRequest.hotel?.name}</strong><br/>
+                Dates: {formatDate(selectedRequest.checkInDate)} to {formatDate(selectedRequest.checkOutDate)}<br/>
+                Rooms: {selectedRequest.roomsRequired}
+              </div>
+              
+              <div>
+                <label className="block text-sm font-semibold text-maroon-darker mb-1">Total Amount (₹)</label>
+                <input type="number" required value={quoteData.quotedTotalAmount} onChange={(e) => setQuoteData({...quoteData, quotedTotalAmount: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" placeholder="e.g. 5000" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-maroon-darker mb-1">Advance Required (₹)</label>
+                <input type="number" required value={quoteData.advanceRequired} onChange={(e) => setQuoteData({...quoteData, advanceRequired: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" placeholder="e.g. 1000" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-maroon-darker mb-1">Message to Devotee</label>
+                <textarea value={quoteData.staffMessage} onChange={(e) => setQuoteData({...quoteData, staffMessage: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" rows="3" placeholder="Rooms are available. Please pay the advance to confirm..."></textarea>
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button type="button" onClick={() => setIsQuoteModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors">Cancel</button>
+                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">Send Quote</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Propose Alternate Modal */}
+      {isAlternateModalOpen && selectedRequest && (
+        <div className="fixed inset-0 bg-maroon-darker/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-gold/20 flex justify-between items-center bg-premium sticky top-0 z-10">
+              <h3 className="font-bold text-maroon text-lg font-serif">Propose Alternate Options</h3>
+              <button onClick={() => setIsAlternateModalOpen(false)} className="text-maroon-darker/50 hover:text-maroon"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleProposeAlternate} className="p-6 space-y-4">
+              <div className="text-sm text-maroon-darker/80 bg-red-50 p-3 rounded-xl border border-red-100">
+                Original Request: <strong>{formatDate(selectedRequest.checkInDate)} to {formatDate(selectedRequest.checkOutDate)}</strong> ({selectedRequest.roomsRequired} Rooms)
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">New Check-in</label>
+                  <input type="date" required value={alternateData.proposedCheckInDate} onChange={(e) => setAlternateData({...alternateData, proposedCheckInDate: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">New Check-out</label>
+                  <input type="date" required value={alternateData.proposedCheckOutDate} onChange={(e) => setAlternateData({...alternateData, proposedCheckOutDate: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">Rooms Available</label>
+                  <input type="number" required value={alternateData.proposedRooms} onChange={(e) => setAlternateData({...alternateData, proposedRooms: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">Room Type (Opt)</label>
+                  <input type="text" value={alternateData.proposedRoomType} onChange={(e) => setAlternateData({...alternateData, proposedRoomType: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" placeholder="e.g. AC Deluxe" />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4 pt-2 border-t border-gold/20">
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">Total Amount (₹)</label>
+                  <input type="number" required value={alternateData.quotedTotalAmount} onChange={(e) => setAlternateData({...alternateData, quotedTotalAmount: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-1">Advance (₹)</label>
+                  <input type="number" required value={alternateData.advanceRequired} onChange={(e) => setAlternateData({...alternateData, advanceRequired: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-maroon-darker mb-1">Message to Devotee</label>
+                <textarea required value={alternateData.staffMessage} onChange={(e) => setAlternateData({...alternateData, staffMessage: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon" rows="3" placeholder="Rooms are full on your dates. We can offer you these alternative dates..."></textarea>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button type="button" onClick={() => setIsAlternateModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors">Cancel</button>
+                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">Propose Alternate</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

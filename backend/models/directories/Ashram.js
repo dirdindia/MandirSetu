@@ -8,6 +8,7 @@ const ashramSchema = new mongoose.Schema({
   accommodationAvailable: { type: Boolean, default: false },
   capacity: { type: Number },
   rules: { type: String, trim: true },
+  strictGuidelines: [{ type: String, trim: true }],
   schedule: {
     openTime: { type: String, trim: true },
     closeTime: { type: String, trim: true },

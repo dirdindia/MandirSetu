@@ -33,6 +33,12 @@ const eventSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  dham: { type: mongoose.Schema.Types.ObjectId, ref: 'Dham' },
+  mandir: { type: mongoose.Schema.Types.ObjectId, ref: 'Mandir' },
+  isBookingAvailable: { type: Boolean, default: false },
+  ticketPrice: { type: Number, default: 0 },
+  totalSeats: { type: Number },
+  bookedSeats: { type: Number, default: 0 },
 }, { timestamps: true });
 
 eventSchema.index({ category: 1 });

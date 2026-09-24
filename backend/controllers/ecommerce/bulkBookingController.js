@@ -62,21 +62,38 @@ export const getAllBulkBookings = async (req, res, next) => {
     
     // If user is staff, filter by their assigned Mandir or Dham
     if (req.user.role === 'staff') {
-      const staffUser = await User.findById(req.user._id).populate('employment.assignedMandir employment.assignedDham');
+      const userDoc = await User.findById(req.user._id);
+      const staffUser = await import('../../models/users/Staff.js').then(m => m.default).then(Staff => Staff.findOne({
+        $or: [
+          { 'contact.email': userDoc.email }, 
+          { 'contact.phone': userDoc.phone }
+        ]
+      }).populate('employment.assignedMandir employment.assignedDham'));
+
       if (staffUser?.employment?.assignedMandir) {
         filter = { 
-          'destination.destinationType': 'Mandir', 
-          'destination.destinationId': staffUser.employment.assignedMandir._id 
+          destination: new RegExp(staffUser.employment.assignedMandir.name, 'i')
         };
       } else if (staffUser?.employment?.assignedDham) {
         filter = { 
-          'destination.destinationType': 'Dham', 
-          'destination.destinationId': staffUser.employment.assignedDham._id 
+          destination: new RegExp(staffUser.employment.assignedDham.name, 'i')
         };
+      } else {
+        if (req.query.entityName) {
+          filter = { destination: new RegExp(req.query.entityName, 'i') };
+        }
       }
+    } else if (req.user.role === 'admin' && req.query.entityName) {
+      filter = { destination: new RegExp(req.query.entityName, 'i') };
     }
 
+    console.log('--- getAllBulkBookings ---');
+    console.log('Query:', req.query);
+    console.log('Role:', req.user.role);
+    console.log('Filter:', filter);
+
     const bookings = await BulkBooking.find(filter).populate('user', 'name email').sort('-createdAt');
+    console.log('Bookings length:', bookings.length);
 
     res.status(200).json({
       success: true,

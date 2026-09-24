@@ -5,6 +5,7 @@ import api from '../../api';
 import { MapPin, Phone, Mail, Globe, Sparkles, BookOpen, Clock, Users, Calendar, Star, Navigation, Lightbulb } from 'lucide-react';
 import RelatedDirectoryTabs from '../../components/RelatedDirectoryTabs';
 import Dham3DGallery from '../../components/Dham3DGallery';
+import EventsSection from '../../components/EventsSection';
 
 export default function DhamDetail() {
   const { id } = useParams();
@@ -540,6 +541,9 @@ export default function DhamDetail() {
 
         </div>
       </section>
+
+      {/* Events & Kathas Section */}
+      <EventsSection entityId={dham._id} entityType="dham" />
 
       {/* Gallery Section */}
       {dham.gallery && dham.gallery.length > 0 && (

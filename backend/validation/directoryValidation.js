@@ -194,3 +194,30 @@ export const staffValidationSchema = Joi.object({
   documentUrl: Joi.string().allow(''),
   status: Joi.string().valid('Pending', 'Active', 'Inactive', 'Suspended').optional()
 });
+
+export const localVendorValidationSchema = Joi.object({
+  shopName: Joi.string().required().trim(),
+  ownerName: Joi.string().required().trim(),
+  category: Joi.string().valid('Prasad', 'Flowers', 'Books', 'Clothes', 'Transport', 'General', 'Other').required(),
+  description: Joi.string().allow('').trim(),
+  mandir: Joi.string().hex().length(24).optional().allow(''),
+  dham: Joi.string().hex().length(24).optional().allow(''),
+  location: Joi.object({
+    address: Joi.string().required(),
+    city: Joi.string().required(),
+    state: Joi.string().required(),
+    pincode: Joi.string().required()
+  }).required(),
+  geolocation: Joi.object({
+    latitude: Joi.string().allow(''),
+    longitude: Joi.string().allow('')
+  }).optional(),
+  contact: Joi.object({
+    phone: Joi.string().required(),
+    email: Joi.string().email().allow('').trim(),
+    website: Joi.string().allow('').trim()
+  }).required(),
+  profilePic: Joi.string().allow(''),
+  gallery: Joi.array().items(Joi.string()).optional(),
+  status: Joi.string().valid('active', 'pending', 'inactive').optional()
+});

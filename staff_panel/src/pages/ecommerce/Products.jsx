@@ -30,18 +30,29 @@ export default function Products() {
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   // Auth context for specific endpoints
   const mandir_id = localStorage.getItem('mandir_id') || ''; 
   const dham_id = localStorage.getItem('dham_id') || '';
 
   useEffect(() => {
-    fetchCategories();
+    const handleEntityChange = () => {
+      setRefreshTrigger(prev => prev + 1);
+      setPage(1);
+    };
+    window.addEventListener('entityChanged', handleEntityChange);
+    return () => window.removeEventListener('entityChanged', handleEntityChange);
   }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [refreshTrigger]);
 
   useEffect(() => {
     fetchProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, searchQuery]);
+  }, [page, searchQuery, refreshTrigger]);
 
   // Use a simple debounce logic for search
   const handleSearchChange = (e) => {

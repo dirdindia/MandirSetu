@@ -3,7 +3,10 @@ import Event from '../../models/core/Event.js';
 // Create a new event
 export const createEvent = async (req, res, next) => {
   try {
-    const { title, date, time, location, image, description, category } = req.body;
+    const { 
+      title, date, time, location, image, description, category,
+      dham, mandir, isBookingAvailable, ticketPrice, totalSeats, bookedSeats
+    } = req.body;
     
     const newEvent = new Event({
       title,
@@ -12,7 +15,13 @@ export const createEvent = async (req, res, next) => {
       location,
       image,
       description,
-      category
+      category,
+      dham,
+      mandir,
+      isBookingAvailable,
+      ticketPrice,
+      totalSeats,
+      bookedSeats
     });
 
     const savedEvent = await newEvent.save();

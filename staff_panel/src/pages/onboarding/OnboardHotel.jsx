@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
 import { 
@@ -22,6 +22,8 @@ export default function OnboardHotel() {
   const [uploadingField, setUploadingField] = useState("");
   const [quickLocationInput, setQuickLocationInput] = useState("");
   const [fetchedLocationDetails, setFetchedLocationDetails] = useState(null);
+  const [entities, setEntities] = useState([]);
+  const [isFetchingEntities, setIsFetchingEntities] = useState(false);
 
   const [formData, setFormData] = useState({
     name: editData?.name || '',
@@ -47,8 +49,25 @@ export default function OnboardHotel() {
     email: editData?.contact?.email || '',
     website: editData?.contact?.website || '',
     profilePic: editData?.profilePic || '',
-    gallery: editData?.gallery || []
+    gallery: editData?.gallery || [],
+    entityType: editData?.mandir_id ? 'mandir' : (editData?.dham_id ? 'dham' : 'mandir'),
+    entityId: editData?.mandir_id?._id || editData?.mandir_id || editData?.dham_id?._id || editData?.dham_id || ''
   });
+
+  useEffect(() => {
+    const fetchEntities = async () => {
+      setIsFetchingEntities(true);
+      try {
+        const res = await api.get(`/${formData.entityType}s?limit=100`);
+        setEntities(res.data.data || res.data || []);
+      } catch (err) {
+        console.error('Failed to fetch entities', err);
+      } finally {
+        setIsFetchingEntities(false);
+      }
+    };
+    fetchEntities();
+  }, [formData.entityType]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -133,6 +152,10 @@ export default function OnboardHotel() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (localStorage.getItem('is_global_staff') === 'true' && !formData.entityId) {
+      Swal.fire({ icon: 'warning', title: 'Select Entity', text: 'Please select a Mandir or Dham.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+      return;
+    }
     setLoading(true);
     Swal.fire({ title: isEditMode ? 'Updating Hotel...' : 'Onboarding Hotel...', html: 'Please wait...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
@@ -150,6 +173,11 @@ export default function OnboardHotel() {
         profilePic: formData.profilePic, gallery: formData.gallery
       };
 
+      if (localStorage.getItem('is_global_staff') === 'true') {
+          if (formData.entityType === 'mandir') payload.mandir_id = formData.entityId;
+          else payload.dham_id = formData.entityId;
+        }
+
       if (isEditMode) {
         await api.put(`/hotels/${editData._id}`, payload);
         Swal.fire({ icon: 'success', title: 'Updated!', text: 'Hotel successfully updated.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
@@ -157,7 +185,7 @@ export default function OnboardHotel() {
       } else {
         await api.post('/hotels', payload);
         Swal.fire({ icon: 'success', title: 'Hotel Onboarded!', text: 'Hotel successfully added to the platform.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
-        setFormData({ name: '', description: '', starRating: '', startingPrice: '', policies: [], roomTypes: [], amenities: [], hasHall: false, foodAvailable: false, openTime: '', closeTime: '', alwaysOpen: false, address: '', city: '', state: '', pincode: '', latitude: '', longitude: '', managerName: '', phone: '', email: '', website: '', profilePic: '', gallery: [] });
+        setFormData({ name: '', description: '', starRating: '', startingPrice: '', policies: [], roomTypes: [], amenities: [], hasHall: false, foodAvailable: false, openTime: '', closeTime: '', alwaysOpen: false, address: '', city: '', state: '', pincode: '', latitude: '', longitude: '', managerName: '', phone: '', email: '', website: '', profilePic: '', gallery: [], entityType: 'mandir', entityId: '' });
         setStep(1);
       }
     } catch (err) { Swal.fire({ icon: 'error', title: 'Failed', text: err.response?.data?.message || 'Error occurred.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } }); } finally { setLoading(false); }
@@ -207,11 +235,37 @@ export default function OnboardHotel() {
                 <label className="block text-sm font-bold text-maroon-darker/80  mb-2">Starting Price (₹)</label>
                 <input type="number" name="startingPrice" value={formData.startingPrice} onChange={handleChange} className="w-full px-4 py-3 bg-premium  border border-gold/30  rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none transition-all" placeholder="e.g. 999" />
               </div>
-              <div className="md:col-span-2">
-                <div className="p-4 bg-maroon/5  text-blue-800  rounded-xl text-sm font-medium border border-blue-200 ">
-                  <p><strong>Note:</strong> This Hotel will be automatically associated with your assigned Mandir or Dham.</p>
-                </div>
+              {localStorage.getItem('is_global_staff') === 'true' && (<>
+                <div>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Entity Type</label>
+                <select 
+                  value={formData.entityType}
+                  onChange={(e) => setFormData({...formData, entityType: e.target.value, entityId: ''})}
+                  className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none transition-all"
+                >
+                  <option value="mandir">Mandir</option>
+                  <option value="dham">Dham</option>
+                </select>
               </div>
+              <div>
+                <label className="flex items-center gap-2 text-sm font-bold text-maroon-darker/80 mb-2">
+                  Select {formData.entityType === 'mandir' ? 'Mandir' : 'Dham'} *
+                  {isFetchingEntities && <Loader2 size={14} className="animate-spin text-maroon" />}
+                </label>
+                <select 
+                  required
+                  value={formData.entityId}
+                  disabled={isFetchingEntities}
+                  onChange={(e) => setFormData({...formData, entityId: e.target.value})}
+                  className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none transition-all"
+                >
+                  <option value="">-- {isFetchingEntities ? 'Loading...' : 'Select'} --</option>
+                  {entities.map(ent => (
+                    <option key={ent._id} value={ent._id}>{ent.name}</option>
+                  ))}
+                </select>
+              </div>
+              </>)}
               <div className="md:col-span-2">
                 <label className="block text-sm font-bold text-maroon-darker/80  mb-2">Description</label>
                 <textarea name="description" rows="4" value={formData.description} onChange={handleChange} className="w-full px-4 py-3 bg-premium  border border-gold/30  rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none transition-all resize-none" placeholder="Brief description of the hotel..."></textarea>

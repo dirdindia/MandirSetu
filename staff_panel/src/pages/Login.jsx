@@ -26,6 +26,10 @@ export default function Login() {
       if (data.user.mandir_id) localStorage.setItem('mandir_id', data.user.mandir_id);
       if (data.user.dham_id) localStorage.setItem('dham_id', data.user.dham_id);
       
+      if (!data.user.mandir_id && !data.user.dham_id && data.user.role === 'staff') {
+        localStorage.setItem('is_global_staff', 'true');
+      }
+      
       if (data.user.role === 'staff') {
         Swal.fire({
           icon: 'success',
@@ -43,6 +47,7 @@ export default function Login() {
         localStorage.removeItem('user-email');
         localStorage.removeItem('mandir_id');
         localStorage.removeItem('dham_id');
+        localStorage.removeItem('is_global_staff');
         setError('Access Denied. Staff only.');
       }
     } catch (err) {

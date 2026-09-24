@@ -1,11 +1,23 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api';
+import { X, CalendarDays, Users, Bed, MessageSquare } from 'lucide-react';
 
 export default function HotelDetail() {
   const { id } = useParams();
   const [hotel, setHotel] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingData, setBookingData] = useState({
+    checkInDate: '',
+    checkOutDate: '',
+    guests: { adults: 2, children: 0 },
+    roomsRequired: 1,
+    roomType: '',
+    specialRequests: ''
+  });
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -21,6 +33,25 @@ export default function HotelDetail() {
     fetchDetail();
     window.scrollTo(0, 0);
   }, [id]);
+
+  const handleBookingSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await api.post('/hotel-bookings/request', {
+        hotelId: id,
+        ...bookingData
+      });
+      alert('Booking request submitted successfully! Staff will review and send a quote.');
+      setIsBookingModalOpen(false);
+      // Optional: reset form or redirect
+    } catch (error) {
+      console.error('Error submitting booking', error);
+      alert(error.response?.data?.message || 'Failed to submit booking request. Make sure you are logged in.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -150,8 +181,16 @@ export default function HotelDetail() {
                     {hotel.contact.email && <li className="flex items-center"><span className="text-gold mr-2">✉️</span> {hotel.contact.email}</li>}
                     {hotel.contact.website && <li className="flex items-center"><span className="text-gold mr-2">🌐</span> <a href={hotel.contact.website} target="_blank" rel="noreferrer" className="text-maroon hover:text-gold font-semibold transition-colors underline decoration-gold/40 underline-offset-4">Website</a></li>}
                   </ul>
+                  
+                  <button 
+                    onClick={() => setIsBookingModalOpen(true)}
+                    className="mt-6 block w-full text-center bg-gradient-to-r from-maroon to-maroon-dark hover:from-maroon-dark hover:to-maroon-darker text-premium py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-maroon/20"
+                  >
+                    Request Booking
+                  </button>
+
                   {hotel.contact.phone && (
-                    <a href={`tel:${hotel.contact.phone}`} className="mt-6 block w-full text-center bg-gradient-to-r from-maroon to-maroon-dark hover:from-maroon-dark hover:to-maroon-darker text-premium py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-maroon/20">
+                    <a href={`tel:${hotel.contact.phone}`} className="mt-3 block w-full text-center bg-white border-2 border-maroon hover:bg-maroon/5 text-maroon py-3 rounded-xl font-bold transition-all">
                       Call Now
                     </a>
                   )}
@@ -161,6 +200,151 @@ export default function HotelDetail() {
           </div>
         </div>
       </div>
+
+      {/* Booking Modal */}
+      {isBookingModalOpen && (
+        <div className="fixed inset-0 bg-maroon-darker/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+            <div className="px-6 py-5 border-b border-gold/20 flex justify-between items-center bg-premium sticky top-0 z-10">
+              <div>
+                <h3 className="font-bold text-maroon text-2xl font-serif">Request Booking</h3>
+                <p className="text-sm text-maroon-darker/70 mt-1">{hotel.name}</p>
+              </div>
+              <button onClick={() => setIsBookingModalOpen(false)} className="text-maroon-darker/50 hover:text-maroon bg-white p-2 rounded-full shadow-sm border border-gold/20">
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="overflow-y-auto p-6">
+              <form id="booking-form" onSubmit={handleBookingSubmit} className="space-y-6">
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                      <CalendarDays size={16} className="text-gold" /> Check-in Date
+                    </label>
+                    <input 
+                      type="date" 
+                      required 
+                      min={new Date().toISOString().split('T')[0]}
+                      value={bookingData.checkInDate} 
+                      onChange={(e) => setBookingData({...bookingData, checkInDate: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon bg-white" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                      <CalendarDays size={16} className="text-gold" /> Check-out Date
+                    </label>
+                    <input 
+                      type="date" 
+                      required 
+                      min={bookingData.checkInDate || new Date().toISOString().split('T')[0]}
+                      value={bookingData.checkOutDate} 
+                      onChange={(e) => setBookingData({...bookingData, checkOutDate: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon bg-white" 
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="col-span-2">
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                      <Bed size={16} className="text-gold" /> Rooms Required
+                    </label>
+                    <input 
+                      type="number" 
+                      required 
+                      min="1"
+                      value={bookingData.roomsRequired} 
+                      onChange={(e) => setBookingData({...bookingData, roomsRequired: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                      <Users size={16} className="text-gold" /> Adults
+                    </label>
+                    <input 
+                      type="number" 
+                      required 
+                      min="1"
+                      value={bookingData.guests.adults} 
+                      onChange={(e) => setBookingData({
+                        ...bookingData, 
+                        guests: { ...bookingData.guests, adults: e.target.value }
+                      })} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                      Children
+                    </label>
+                    <input 
+                      type="number" 
+                      min="0"
+                      value={bookingData.guests.children} 
+                      onChange={(e) => setBookingData({
+                        ...bookingData, 
+                        guests: { ...bookingData.guests, children: e.target.value }
+                      })} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white" 
+                    />
+                  </div>
+                </div>
+
+                {hotel.roomTypes && hotel.roomTypes.length > 0 && (
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2">Preferred Room Type</label>
+                    <select 
+                      value={bookingData.roomType} 
+                      onChange={(e) => setBookingData({...bookingData, roomType: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white"
+                    >
+                      <option value="">Any Room Type</option>
+                      {hotel.roomTypes.map((room, idx) => (
+                        <option key={idx} value={room}>{room}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center gap-2">
+                    <MessageSquare size={16} className="text-gold" /> Special Requests (Optional)
+                  </label>
+                  <textarea 
+                    value={bookingData.specialRequests} 
+                    onChange={(e) => setBookingData({...bookingData, specialRequests: e.target.value})} 
+                    className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white resize-none" 
+                    rows="3" 
+                    placeholder="E.g., Early check-in, ground floor room..."
+                  ></textarea>
+                </div>
+              </form>
+            </div>
+            
+            <div className="p-6 border-t border-gold/20 bg-premium/50 flex gap-4 mt-auto">
+              <button 
+                type="button" 
+                onClick={() => setIsBookingModalOpen(false)} 
+                className="flex-1 px-6 py-3 rounded-xl font-bold text-maroon bg-white border border-maroon hover:bg-maroon/5 transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit" 
+                form="booking-form"
+                disabled={submitting}
+                className="flex-1 px-6 py-3 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-lg shadow-maroon/20 flex items-center justify-center disabled:opacity-70"
+              >
+                {submitting ? 'Submitting...' : 'Request Booking'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,21 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axiosInstance';
 
 export default function CreateEvent() {
   const [formData, setFormData] = useState({
-    title: '',
-    date: '',
-    time: '',
-    location: '',
-    image: '',
-    description: '',
-    category: 'Festival'
+    title: '', date: '', time: '', location: '', image: '', description: '', category: 'Katha',
+    dham: '', mandir: '', isBookingAvailable: false, ticketPrice: 0, totalSeats: 0
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [dhams, setDhams] = useState([]);
+  const [mandirs, setMandirs] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [dhamRes, mandirRes] = await Promise.all([
+          axiosInstance.get('/dhams'),
+          axiosInstance.get('/mandirs')
+        ]);
+        setDhams(dhamRes.data.data || []);
+        setMandirs(mandirRes.data.data || []);
+      } catch (err) {
+        console.error('Failed to load dhams/mandirs', err);
+      }
+    };
+    fetchData();
+  }, []);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
   };
 
   const handleSubmit = async (e) => {
@@ -27,7 +41,8 @@ export default function CreateEvent() {
       await axiosInstance.post('/events', formData);
       setMessage({ type: 'success', text: 'Event created successfully!' });
       setFormData({
-        title: '', date: '', time: '', location: '', image: '', description: '', category: 'Festival'
+        title: '', date: '', time: '', location: '', image: '', description: '', category: 'Katha',
+        dham: '', mandir: '', isBookingAvailable: false, ticketPrice: 0, totalSeats: 0
       });
     } catch (error) {
       console.error('Error creating event:', error);
@@ -41,8 +56,8 @@ export default function CreateEvent() {
     <div className="p-6 max-w-4xl mx-auto">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-maroon mb-2">Create New Event</h1>
-          <p className="text-maroon-darker/70">Add a new spiritual event, festival, or yatra to the platform.</p>
+          <h1 className="text-3xl font-bold text-maroon mb-2">Create Katha / Event</h1>
+          <p className="text-maroon-darker/70">Add a new Katha, spiritual event, or festival to a Dham/Mandir.</p>
         </div>
       </div>
 
@@ -70,10 +85,32 @@ export default function CreateEvent() {
                 name="category" required value={formData.category} onChange={handleChange}
                 className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
               >
+                <option value="Katha">Katha</option>
+                <option value="Event">Event</option>
                 <option value="Festival">Festival</option>
-                <option value="Ritual">Ritual</option>
-                <option value="Yatra">Yatra</option>
-                <option value="Other">Other</option>
+                <option value="Yoga/Dhyan">Yoga/Dhyan</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-maroon-darker/80 mb-1">Related Dham (Optional)</label>
+              <select 
+                name="dham" value={formData.dham} onChange={handleChange}
+                className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
+              >
+                <option value="">Select Dham</option>
+                {dhams.map(dham => <option key={dham._id} value={dham._id}>{dham.name}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-maroon-darker/80 mb-1">Related Mandir (Optional)</label>
+              <select 
+                name="mandir" value={formData.mandir} onChange={handleChange}
+                className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
+              >
+                <option value="">Select Mandir</option>
+                {mandirs.map(mandir => <option key={mandir._id} value={mandir._id}>{mandir.name}</option>)}
               </select>
             </div>
 
@@ -120,6 +157,45 @@ export default function CreateEvent() {
                 className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
                 placeholder="Describe the event..."
               ></textarea>
+            </div>
+
+            <div className="md:col-span-2 pt-4 border-t border-gold/20">
+              <h3 className="text-lg font-semibold text-maroon mb-4">Booking Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="flex items-center mt-6">
+                  <input 
+                    type="checkbox" name="isBookingAvailable" id="isBookingAvailable"
+                    checked={formData.isBookingAvailable} onChange={handleChange}
+                    className="w-5 h-5 text-maroon border-gold/30 rounded focus:ring-maroon"
+                  />
+                  <label htmlFor="isBookingAvailable" className="ml-2 text-sm font-medium text-maroon-darker/80">
+                    Enable Online Booking / Passes
+                  </label>
+                </div>
+                
+                {formData.isBookingAvailable && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-maroon-darker/80 mb-1">
+                        Ticket Price (₹) * <span className="text-xs text-maroon/60">(Enter 0 for Free)</span>
+                      </label>
+                      <input 
+                        type="number" name="ticketPrice" required={formData.isBookingAvailable} min="0"
+                        value={formData.ticketPrice} onChange={handleChange}
+                        className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-maroon-darker/80 mb-1">Total Seats *</label>
+                      <input 
+                        type="number" name="totalSeats" required={formData.isBookingAvailable} min="1"
+                        value={formData.totalSeats} onChange={handleChange}
+                        className="w-full px-4 py-2 rounded-lg border border-gold/30 bg-white text-slate-900 focus:ring-2 focus:ring-maroon outline-none"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
