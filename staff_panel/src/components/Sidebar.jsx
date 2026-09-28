@@ -76,7 +76,6 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Hotels', path: '/directories/hotels', icon: <Building2 size={16} /> },
         { name: 'Restaurants', path: '/directories/restaurants', icon: <Utensils size={16} /> },
-        { name: 'Ashrams', path: '/directories/ashrams', icon: <Home size={16} /> },
         { name: 'Local Vendors', path: '/directories/local-vendors', icon: <Store size={16} /> },
         { name: 'Events & Kathas', path: '/directories/events', icon: <CalendarDays size={16} /> },
       ]
@@ -87,7 +86,6 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Hotel', path: '/onboarding/hotel', icon: <PlusCircle size={16} /> },
         { name: 'Restaurant', path: '/onboarding/restaurant', icon: <PlusCircle size={16} /> },
-        { name: 'Ashram', path: '/onboarding/ashram', icon: <PlusCircle size={16} /> },
         { name: 'Local Vendor', path: '/onboarding/local-vendor', icon: <PlusCircle size={16} /> },
         { name: 'Event / Katha', path: '/onboarding/event', icon: <PlusCircle size={16} /> },
       ]
@@ -98,7 +96,6 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Event Bookings', path: '/bookings/events', icon: <Ticket size={16} /> },
         { name: 'Hotel Bookings', path: '/bookings/hotels', icon: <Building2 size={16} /> },
-        { name: 'Ashram Bookings', path: '/bookings/ashrams', icon: <Home size={16} /> },
         { name: 'Group Bookings', path: '/group-bookings', icon: <Users size={16} /> },
       ]
     },

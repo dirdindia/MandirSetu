@@ -294,7 +294,23 @@ export default function HotelDetail() {
                   </div>
                 </div>
 
-                {hotel.roomTypes && hotel.roomTypes.length > 0 && (
+                {hotel.rooms && hotel.rooms.length > 0 ? (
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2">Select Room</label>
+                    <select 
+                      value={bookingData.roomType} 
+                      onChange={(e) => setBookingData({...bookingData, roomType: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white"
+                    >
+                      <option value="">Any Room Type</option>
+                      {hotel.rooms.map((room) => (
+                        <option key={room._id} value={room.roomType}>
+                          {room.roomType} - ₹{room.pricePerNight}/night (Max: {room.occupancy} guests)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : hotel.roomTypes && hotel.roomTypes.length > 0 && (
                   <div>
                     <label className="block text-sm font-semibold text-maroon-darker mb-2">Preferred Room Type</label>
                     <select 

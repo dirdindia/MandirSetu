@@ -173,8 +173,8 @@ export default function OnboardHotel() {
         profilePic: formData.profilePic, gallery: formData.gallery
       };
 
-      if (formData.entityType === 'mandir') payload.mandir_id = formData.entityId;
-      else payload.dham_id = formData.entityId;
+      if (formData.entityType === 'mandir') payload.mandir = formData.entityId;
+      else payload.dham = formData.entityId;
 
       if (isEditMode) {
         await api.put(`/hotels/${editData._id}`, payload);

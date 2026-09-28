@@ -16,6 +16,7 @@ const hotelSchema = new mongoose.Schema({
   mandir: { type: mongoose.Schema.Types.ObjectId, ref: 'Mandir' },
   dham: { type: mongoose.Schema.Types.ObjectId, ref: 'Dham' },
   onboardedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff' },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   startingPrice: { type: Number },
   policies: [{ type: String, trim: true }],
   location: {

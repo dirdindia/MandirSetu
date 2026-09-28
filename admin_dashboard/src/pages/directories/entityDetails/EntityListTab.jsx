@@ -35,7 +35,7 @@ export default function EntityListTab({ listType }) {
   const showItemDetails = (item) => {
     let extraDetails = '';
     
-    if (listType === 'hotels' || listType === 'ashrams') {
+    if (listType === 'hotels') {
       extraDetails = `
         <div class="mt-3">
           <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider">Amenities</p>

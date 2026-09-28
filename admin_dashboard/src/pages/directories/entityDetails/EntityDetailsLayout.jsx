@@ -38,7 +38,6 @@ export default function EntityDetailsLayout({ type }) {
     { id: 'overview', label: 'Overview', icon: <Info size={18} />, path: 'overview' },
     { id: 'hotels', label: 'Hotels', icon: <Hotel size={18} />, path: 'hotels' },
     { id: 'restaurants', label: 'Restaurants', icon: <Utensils size={18} />, path: 'restaurants' },
-    { id: 'ashrams', label: 'Ashrams', icon: <Building size={18} />, path: 'ashrams' },
     { id: 'ecommerce', label: 'E-Commerce', icon: <Box size={18} />, path: 'ecommerce' },
   ];
 

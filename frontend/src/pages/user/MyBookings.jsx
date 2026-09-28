@@ -173,13 +173,13 @@ export default function MyBookings() {
                       <div className="flex justify-between items-center mb-1">
                         <span className="text-sm font-medium text-maroon-darker">Total Amount:</span>
                         <span className="font-bold text-maroon">
-                          {booking.pricing.quotedTotalAmount ? `₹${booking.pricing.quotedTotalAmount}` : 'Pending Quote'}
+                          {booking.quotedTotalAmount ? `₹${booking.quotedTotalAmount}` : 'Pending Quote'}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-maroon-darker">Advance Required:</span>
                         <span className="font-bold text-maroon">
-                          {booking.pricing.advanceRequired ? `₹${booking.pricing.advanceRequired}` : 'Pending Quote'}
+                          {booking.advanceRequired ? `₹${booking.advanceRequired}` : 'Pending Quote'}
                         </span>
                       </div>
                     </div>
@@ -198,7 +198,7 @@ export default function MyBookings() {
                       <div className="w-full mb-2 p-4 bg-orange-50 border border-orange-200 rounded-xl">
                         <h4 className="font-bold text-orange-800 text-sm mb-2">Alternate Dates Proposed</h4>
                         <p className="text-sm text-orange-700 mb-4">
-                          Staff proposed: <strong>{formatDate(booking.counterProposal?.proposedCheckInDate)}</strong> to <strong>{formatDate(booking.counterProposal?.proposedCheckOutDate)}</strong> for <strong>{booking.counterProposal?.proposedRooms} Rooms</strong>.
+                          Staff proposed: <strong>{formatDate(booking.proposedCheckInDate)}</strong> to <strong>{formatDate(booking.proposedCheckOutDate)}</strong> for <strong>{booking.proposedRooms} Rooms</strong>.
                         </p>
                         <button 
                           onClick={() => handleAcceptAlternate(booking._id)}
@@ -209,12 +209,12 @@ export default function MyBookings() {
                       </div>
                     )}
 
-                    {(booking.status === 'Quote Sent' || (booking.status === 'Alternate Proposed' && booking.pricing.advanceRequired > 0)) && (
+                    {(booking.status === 'Quote Sent' || (booking.status === 'Alternate Proposed' && booking.advanceRequired > 0)) && (
                       <button 
                         onClick={() => handlePayAdvance(booking._id)}
                         className="px-6 py-2.5 bg-maroon text-white font-bold rounded-xl hover:bg-maroon-darker transition-colors flex items-center gap-2 shadow-md shadow-maroon/20"
                       >
-                        <CreditCard size={18} /> Pay Advance (₹{booking.pricing.advanceRequired})
+                        <CreditCard size={18} /> Pay Advance (₹{booking.advanceRequired})
                       </button>
                     )}
 

@@ -4,7 +4,7 @@ import api from '../api';
 import { Building, MapPin, Search, Star, Hotel, Store, Coffee, Landmark, Users } from 'lucide-react';
 
 export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
-  const [activeTab, setActiveTab] = useState(dhamId ? 'mandirs' : 'hotels'); // 'mandirs', 'hotels', 'ashrams', 'restaurants', 'shops', 'local-vendors', 'tours'
+  const [activeTab, setActiveTab] = useState('hotels');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   
@@ -13,18 +13,14 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
   const [totalPages, setTotalPages] = useState(1);
   const limit = 10;
 
-  const baseTabs = [
-    { id: 'hotels', label: 'Hotels', icon: <Hotel size={18} /> },
-    { id: 'ashrams', label: 'Ashrams', icon: <Building size={18} /> },
-    { id: 'restaurants', label: 'Restaurants', icon: <Coffee size={18} /> },
-    { id: 'local-vendors', label: 'Local Vendors', icon: <Users size={18} /> },
-    { id: 'shops', label: 'Prasad & Shops', icon: <Store size={18} /> },
-    { id: 'tours', label: 'Yatra & Tours', icon: <MapPin size={18} />, disabled: true }
+  const tabs = [
+    { id: 'hotels', label: 'Ashram / Hotel', icon: <Hotel size={18} /> },
+    { id: 'restaurants', label: 'Kitchen / Restaurant', icon: <Coffee size={18} /> },
+    { id: 'shops', label: 'Local Ecommerce', icon: <Users size={18} /> },
+    { id: 'prasadam', label: 'Prasadam', icon: <Store size={18} /> },
+    { id: 'tours', label: 'Yatra', icon: <MapPin size={18} /> },
+    { id: 'mandirs', label: 'Darshan', icon: <Landmark size={18} /> }
   ];
-
-  const tabs = dhamId 
-    ? [{ id: 'mandirs', label: 'Mandirs', icon: <Landmark size={18} /> }, ...baseTabs]
-    : baseTabs;
 
   useEffect(() => {
     fetchData(activeTab, 1);

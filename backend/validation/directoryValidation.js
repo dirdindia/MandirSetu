@@ -75,48 +75,6 @@ export const restaurantValidationSchema = Joi.object({
   status: Joi.string().valid('active', 'pending', 'inactive').optional()
 });
 
-export const ashramValidationSchema = Joi.object({
-  name: Joi.string().required().trim(),
-  description: Joi.string().allow('').trim(),
-  founder: Joi.string().allow('').trim(),
-  facilities: Joi.array().items(Joi.string().trim()).optional(),
-  accommodationAvailable: Joi.boolean().optional(),
-  capacity: Joi.number().optional(),
-  rules: Joi.string().allow('').trim(),
-  dailySchedule: Joi.array().items(
-    Joi.object({
-      time: Joi.string().trim(),
-      activity: Joi.string().trim()
-    })
-  ).optional(),
-  schedule: Joi.object({
-    openTime: Joi.string().allow('').trim(),
-    closeTime: Joi.string().allow('').trim(),
-    alwaysOpen: Joi.boolean().optional()
-  }).optional(),
-  donationAccepted: Joi.boolean().optional(),
-  mandir: Joi.string().hex().length(24).optional().allow(''),
-  dham: Joi.string().hex().length(24).optional().allow(''),
-  location: Joi.object({
-    address: Joi.string().required(),
-    city: Joi.string().required(),
-    state: Joi.string().required(),
-    pincode: Joi.string().required()
-  }).required(),
-  contact: Joi.object({
-    managerName: Joi.string().allow('').trim(),
-    phone: Joi.string().required(),
-    email: Joi.string().email().allow('').trim(),
-    website: Joi.string().allow('').trim()
-  }).required(),
-  profilePic: Joi.string().allow(''),
-  gallery: Joi.array().items(Joi.string()).optional(),
-  geolocation: Joi.object({
-    latitude: Joi.string().allow(''),
-    longitude: Joi.string().allow('')
-  }).optional(),
-  status: Joi.string().valid('active', 'pending', 'inactive').optional()
-});
 
 export const mandirDhamValidationSchema = Joi.object({
   name: Joi.string().required().trim(),

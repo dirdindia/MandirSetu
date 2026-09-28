@@ -53,7 +53,7 @@ export default function HotelList() {
 
   const handleEdit = (hotel, e) => {
     e.stopPropagation();
-    navigate('/onboarding/hotel', { state: { editData: hotel } });
+    navigate('/onboard-hotel', { state: { editData: hotel } });
   };
 
   const showDetails = (hotel) => {

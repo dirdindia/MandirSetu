@@ -20,7 +20,6 @@ import staffRoutes from './routes/users/staffRoutes.js';
 import notificationRoutes from './routes/system/notificationRoutes.js';
 import hotelRoutes from './routes/directories/hotelRoutes.js';
 import restaurantRoutes from './routes/directories/restaurantRoutes.js';
-import ashramRoutes from './routes/directories/ashramRoutes.js';
 import localVendorRoutes from './routes/directories/localVendorRoutes.js';
 import categoryRoutes from './routes/ecommerce/categoryRoutes.js';
 import productRoutes from './routes/ecommerce/productRoutes.js';
@@ -30,7 +29,7 @@ import orderRoutes from './routes/ecommerce/orderRoutes.js';
 import eventRoutes from './routes/core/eventRoutes.js';
 import bulkBookingRoutes from './routes/ecommerce/bulkBooking.routes.js';
 import hotelBookingRoutes from './routes/ecommerce/hotelBookingRoutes.js';
-import ashramBookingRoutes from './routes/ecommerce/ashramBookingRoutes.js';
+import hotelPartnerRoutes from './routes/partner/hotelPartnerRoutes.js';
 import User from './models/users/User.js';
 
 // Handle Uncaught Exceptions
@@ -123,7 +122,6 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/hotels', hotelRoutes);
 app.use('/api/restaurants', restaurantRoutes);
-app.use('/api/ashrams', ashramRoutes);
 app.use('/api/local-vendors', localVendorRoutes);
 app.use('/api/ecommerce/categories', categoryRoutes);
 app.use('/api/ecommerce/products', productRoutes);
@@ -132,7 +130,7 @@ app.use('/api/ecommerce/payment', paymentRoutes);
 app.use('/api/ecommerce/orders', orderRoutes);
 app.use('/api/bulk-bookings', bulkBookingRoutes);
 app.use('/api/hotel-bookings', hotelBookingRoutes);
-app.use('/api/ashram-bookings', ashramBookingRoutes);
+app.use('/api/partner/hotel', hotelPartnerRoutes);
 app.use('/api/events', eventRoutes);
 
 // Basic Health Check Route
