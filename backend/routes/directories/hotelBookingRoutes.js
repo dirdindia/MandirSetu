@@ -8,12 +8,16 @@ import {
   acceptAlternate,
   initializeAdvancePayment,
   verifyAdvancePayment,
-  updateStatus
-} from '../../controllers/ecommerce/hotelBookingController.js';
+  updateStatus,
+  getAvailability
+} from '../../controllers/directories/hotelBookingController.js';
 import verifyToken from '../../middleware/verifyToken.js';
 import { checkRole } from '../../middleware/checkRole.js';
 
 const router = express.Router();
+
+// Public Routes
+router.get('/availability/:hotelId', getAvailability);
 
 // Devotee Routes (Requires Auth)
 router.use(verifyToken);

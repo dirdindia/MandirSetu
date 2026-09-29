@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api';
-import { X, CalendarDays, Users, Bed, MessageSquare } from 'lucide-react';
+import { X, CalendarDays, Users, Bed, MessageSquare, Loader2 } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function HotelDetail() {
   const { id } = useParams();
@@ -18,6 +19,35 @@ export default function HotelDetail() {
     specialRequests: ''
   });
   const [submitting, setSubmitting] = useState(false);
+  const [availableRooms, setAvailableRooms] = useState(null);
+  const [fetchingAvailability, setFetchingAvailability] = useState(false);
+
+  useEffect(() => {
+    const fetchAvailability = async () => {
+      if (bookingData.checkInDate && bookingData.checkOutDate) {
+        setFetchingAvailability(true);
+        try {
+          const res = await api.get(`/hotel-bookings/availability/${id}?checkInDate=${bookingData.checkInDate}&checkOutDate=${bookingData.checkOutDate}`);
+          setAvailableRooms(res.data.data);
+          
+          // Reset roomType if currently selected room is not available
+          if (bookingData.roomType) {
+            const selectedRoom = res.data.data.find(r => r.roomType === bookingData.roomType);
+            if (!selectedRoom || selectedRoom.availableRooms < bookingData.roomsRequired) {
+              setBookingData(prev => ({ ...prev, roomType: '' }));
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching availability:", error);
+        } finally {
+          setFetchingAvailability(false);
+        }
+      } else {
+        setAvailableRooms(null);
+      }
+    };
+    fetchAvailability();
+  }, [bookingData.checkInDate, bookingData.checkOutDate, id, bookingData.roomsRequired]);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -34,7 +64,7 @@ export default function HotelDetail() {
     window.scrollTo(0, 0);
   }, [id]);
 
-  const handleBookingSubmit = async (e) => {
+    const handleBookingSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
@@ -42,12 +72,21 @@ export default function HotelDetail() {
         hotelId: id,
         ...bookingData
       });
-      alert('Booking request submitted successfully! Staff will review and send a quote.');
+      Swal.fire({
+        title: 'Success!',
+        text: 'Booking request submitted successfully! Staff will review and send a quote.',
+        icon: 'success',
+        confirmButtonColor: '#791916'
+      });
       setIsBookingModalOpen(false);
-      // Optional: reset form or redirect
     } catch (error) {
       console.error('Error submitting booking', error);
-      alert(error.response?.data?.message || 'Failed to submit booking request. Make sure you are logged in.');
+      Swal.fire({
+        title: 'Error!',
+        text: error.response?.data?.message || 'Failed to submit booking request. Make sure you are logged in.',
+        icon: 'error',
+        confirmButtonColor: '#791916'
+      });
     } finally {
       setSubmitting(false);
     }
@@ -294,20 +333,39 @@ export default function HotelDetail() {
                   </div>
                 </div>
 
-                {hotel.rooms && hotel.rooms.length > 0 ? (
+                {availableRooms ? (
                   <div>
-                    <label className="block text-sm font-semibold text-maroon-darker mb-2">Select Room</label>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2 flex items-center justify-between">
+                      <span>Select Room</span>
+                      {fetchingAvailability && <span className="text-xs text-gold animate-pulse">Checking availability...</span>}
+                    </label>
                     <select 
                       value={bookingData.roomType} 
                       onChange={(e) => setBookingData({...bookingData, roomType: e.target.value})} 
                       className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white"
+                      disabled={fetchingAvailability}
                     >
                       <option value="">Any Room Type</option>
-                      {hotel.rooms.map((room) => (
-                        <option key={room._id} value={room.roomType}>
-                          {room.roomType} - ₹{room.pricePerNight}/night (Max: {room.occupancy} guests)
-                        </option>
-                      ))}
+                      {availableRooms.map((room) => {
+                        const isAvailable = room.availableRooms >= bookingData.roomsRequired;
+                        return (
+                          <option key={room._id} value={room.roomType} disabled={!isAvailable}>
+                            {room.roomType} - ₹{room.pricePerNight}/night (Max: {room.occupancy} guests) {isAvailable ? `- Only ${room.availableRooms} rooms left!` : '- Sold Out / Not Enough Rooms'}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                ) : hotel.rooms && hotel.rooms.length > 0 ? (
+                  <div>
+                    <label className="block text-sm font-semibold text-maroon-darker mb-2">Select Room (Select dates first for availability)</label>
+                    <select 
+                      value={bookingData.roomType} 
+                      onChange={(e) => setBookingData({...bookingData, roomType: e.target.value})} 
+                      className="w-full px-4 py-3 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon bg-white"
+                      disabled
+                    >
+                      <option value="">Please select Check-in and Check-out dates first</option>
                     </select>
                   </div>
                 ) : hotel.roomTypes && hotel.roomTypes.length > 0 && (
@@ -353,9 +411,9 @@ export default function HotelDetail() {
                 type="submit" 
                 form="booking-form"
                 disabled={submitting}
-                className="flex-1 px-6 py-3 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-lg shadow-maroon/20 flex items-center justify-center disabled:opacity-70"
+                className={`flex-1 px-6 py-3 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-lg shadow-maroon/20 flex items-center justify-center ${submitting ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
-                {submitting ? 'Submitting...' : 'Request Booking'}
+                {submitting ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Submitting...</> : 'Request Booking'}
               </button>
             </div>
           </div>

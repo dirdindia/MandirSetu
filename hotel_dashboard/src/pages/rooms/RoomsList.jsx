@@ -4,6 +4,12 @@ import { PlusCircle, Edit2, Trash2, Bed, Search, CheckCircle, XCircle } from 'lu
 import Swal from 'sweetalert2';
 
 export default function RoomsList() {
+  const AVAILABLE_AMENITIES = [
+    'WiFi', 'AC', 'TV', 'Geyser', 'Room Heater', 
+    'Balcony', 'City View', 'Mini Fridge', 'Intercom', 
+    'Power Backup', 'Room Service', 'Daily Housekeeping'
+  ];
+
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -14,7 +20,7 @@ export default function RoomsList() {
     pricePerNight: '',
     occupancy: 2,
     bedType: '',
-    amenities: '',
+    amenities: [],
     isAvailable: true
   });
 
@@ -48,10 +54,7 @@ export default function RoomsList() {
     try {
       Swal.showLoading();
       const payload = {
-        ...formData,
-        amenities: typeof formData.amenities === 'string' 
-          ? formData.amenities.split(',').map(a => a.trim()).filter(a => a)
-          : formData.amenities
+        ...formData
       };
 
       if (editingRoom) {
@@ -78,7 +81,7 @@ export default function RoomsList() {
         pricePerNight: room.pricePerNight,
         occupancy: room.occupancy,
         bedType: room.bedType || '',
-        amenities: room.amenities ? room.amenities.join(', ') : '',
+        amenities: room.amenities || [],
         isAvailable: room.isAvailable
       });
     } else {
@@ -89,7 +92,7 @@ export default function RoomsList() {
         pricePerNight: '',
         occupancy: 2,
         bedType: '',
-        amenities: '',
+        amenities: [],
         isAvailable: true
       });
     }
@@ -179,8 +182,8 @@ export default function RoomsList() {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in-up">
-            <div className="p-6 border-b border-gold/20 flex justify-between items-center sticky top-0 bg-white z-10">
+          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] shadow-2xl animate-fade-in-up overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-gold/20 flex justify-between items-center bg-white shrink-0">
               <h2 className="text-2xl font-serif font-bold text-maroon-darker">
                 {editingRoom ? 'Edit Room' : 'Add New Room'}
               </h2>
@@ -189,11 +192,22 @@ export default function RoomsList() {
               </button>
             </div>
             
-            <form onSubmit={handleSave} className="p-6 space-y-5">
+            <div className="overflow-y-auto p-6">
+              <form onSubmit={handleSave} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Room Type (e.g. Deluxe AC) *</label>
-                  <input type="text" name="roomType" value={formData.roomType} onChange={handleChange} required className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" />
+                  <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Room Type *</label>
+                  <select name="roomType" value={formData.roomType} onChange={handleChange} required className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none appearance-none">
+                    <option value="" disabled>Select Room Type</option>
+                    <option value="Standard Non-AC">Standard Non-AC</option>
+                    <option value="Standard AC">Standard AC</option>
+                    <option value="Deluxe AC">Deluxe AC</option>
+                    <option value="Premium AC">Premium AC</option>
+                    <option value="Super Deluxe AC">Super Deluxe AC</option>
+                    <option value="Suite">Suite</option>
+                    <option value="Family Room">Family Room</option>
+                    <option value="Dormitory">Dormitory</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Price Per Night (₹) *</label>
@@ -208,14 +222,42 @@ export default function RoomsList() {
                   <input type="number" name="occupancy" value={formData.occupancy} onChange={handleChange} required min="1" className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Bed Type (e.g. King Size)</label>
-                  <input type="text" name="bedType" value={formData.bedType} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" />
+                  <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Bed Type</label>
+                  <select name="bedType" value={formData.bedType} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none appearance-none">
+                    <option value="" disabled>Select Bed Type</option>
+                    <option value="Single Bed">Single Bed</option>
+                    <option value="Twin Beds">Twin Beds</option>
+                    <option value="Double Bed">Double Bed</option>
+                    <option value="Queen Size Bed">Queen Size Bed</option>
+                    <option value="King Size Bed">King Size Bed</option>
+                    <option value="Bunk Bed">Bunk Bed</option>
+                  </select>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-1">Amenities (comma separated)</label>
-                <textarea name="amenities" value={formData.amenities} onChange={handleChange} placeholder="WiFi, AC, TV, Geyser" className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" rows="2"></textarea>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Amenities</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-premium p-4 rounded-xl border border-gold/30">
+                  {AVAILABLE_AMENITIES.map(amenity => (
+                    <label key={amenity} className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        checked={formData.amenities.includes(amenity)}
+                        onChange={(e) => {
+                          const isChecked = e.target.checked;
+                          setFormData(prev => ({
+                            ...prev,
+                            amenities: isChecked 
+                              ? [...prev.amenities, amenity]
+                              : prev.amenities.filter(a => a !== amenity)
+                          }));
+                        }}
+                        className="w-4 h-4 text-maroon accent-maroon" 
+                      />
+                      <span className="text-sm text-maroon-darker font-medium">{amenity}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               <div className="flex items-center gap-2">
@@ -228,8 +270,9 @@ export default function RoomsList() {
                 <button type="submit" className="px-6 py-3 bg-maroon text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all">
                   {editingRoom ? 'Update Room' : 'Save Room'}
                 </button>
-              </div>
-            </form>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

@@ -17,29 +17,17 @@ import {
   ResponsiveContainer 
 } from 'recharts';
 
-// --- Dummy Data ---
-const graphData = [
-  { name: 'Jan', revenue: 4000, bookings: 24 },
-  { name: 'Feb', revenue: 3000, bookings: 13 },
-  { name: 'Mar', revenue: 2000, bookings: 98 },
-  { name: 'Apr', revenue: 2780, bookings: 39 },
-  { name: 'May', revenue: 1890, bookings: 48 },
-  { name: 'Jun', revenue: 2390, bookings: 38 },
-  { name: 'Jul', revenue: 3490, bookings: 43 },
-];
-
-const recentActivities = [
-  { id: 1, user: 'Rahul Sharma', action: 'Booked Deluxe Room for 2 nights', time: '10 mins ago', status: 'Confirmed' },
-  { id: 2, user: 'Amit Singh', action: 'Requested early check-in', time: '1 hour ago', status: 'Pending' },
-  { id: 3, user: 'Priya Gupta', action: 'Cancelled Standard Room booking', time: '3 hours ago', status: 'Cancelled' },
-  { id: 4, user: 'Vikas Kumar', action: 'Completed payment for Suite', time: '5 hours ago', status: 'Confirmed' },
-  { id: 5, user: 'Neha Verma', action: 'Checked out from Room 102', time: '1 day ago', status: 'Completed' },
-];
+// We will fetch these from API now
+import api from '../api/axiosInstance';
+import { useState } from 'react';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const userName = localStorage.getItem('user-name') || 'Partner';
 
+
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('auth-token');
@@ -47,8 +35,25 @@ export default function Dashboard() {
 
     if (!token || role !== 'hotel_partner') {
       navigate('/login');
+      return;
     }
+
+    const fetchStats = async () => {
+      try {
+        const res = await api.get('/partner/hotel/dashboard-stats');
+        setStats(res.data.stats);
+      } catch (error) {
+        console.error("Failed to fetch dashboard stats", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
   }, [navigate]);
+
+  if (loading || !stats) {
+    return <div className="flex justify-center items-center h-full p-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold"></div></div>;
+  }
 
   return (
     <div className="space-y-6 font-sans p-6 md:p-8">
@@ -65,7 +70,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-[1.5rem] p-6 border border-gold/20 shadow-sm flex items-center justify-between hover:shadow-xl hover:shadow-maroon/5 transition-all group">
           <div>
             <p className="text-xs font-bold text-gold uppercase tracking-widest">Total Rooms</p>
-            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">24</h3>
+            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">{stats.totalRooms}</h3>
             <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
               <TrendingUp size={14} /> +2 added recently
             </p>
@@ -79,7 +84,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-[1.5rem] p-6 border border-gold/20 shadow-sm flex items-center justify-between hover:shadow-xl hover:shadow-maroon/5 transition-all group">
           <div>
             <p className="text-xs font-bold text-gold uppercase tracking-widest">Active Bookings</p>
-            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">18</h3>
+            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">{stats.activeBookings}</h3>
             <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
               <TrendingUp size={14} /> +5 this week
             </p>
@@ -93,7 +98,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-[1.5rem] p-6 border border-gold/20 shadow-sm flex items-center justify-between hover:shadow-xl hover:shadow-maroon/5 transition-all group">
           <div>
             <p className="text-xs font-bold text-gold uppercase tracking-widest">Revenue</p>
-            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">₹45.2k</h3>
+            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">₹{stats.revenue?.toLocaleString('en-IN') || 0}</h3>
             <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
               <TrendingUp size={14} /> +12% this month
             </p>
@@ -107,7 +112,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-[1.5rem] p-6 border border-gold/20 shadow-sm flex items-center justify-between hover:shadow-xl hover:shadow-maroon/5 transition-all group">
           <div>
             <p className="text-xs font-bold text-gold uppercase tracking-widest">Occupancy Rate</p>
-            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">75%</h3>
+            <h3 className="text-3xl font-serif font-black text-maroon mt-1 group-hover:scale-105 transition-transform origin-left">{stats.occupancyRate}%</h3>
             <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
               <TrendingUp size={14} /> +5% vs last week
             </p>
@@ -133,7 +138,7 @@ export default function Dashboard() {
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={graphData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={stats.graphData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#791916" stopOpacity={0.4}/>
@@ -166,30 +171,36 @@ export default function Dashboard() {
           </div>
           
           <div className="space-y-6 flex-1">
-            {recentActivities.map((activity) => (
-              <div key={activity.id} className="flex gap-4">
-                {/* Avatar / Initial */}
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-maroon/10 to-gold/10 border border-gold/20 flex items-center justify-center text-maroon font-bold shrink-0 shadow-sm">
-                  {activity.user.charAt(0)}
+            {stats.recentActivities && stats.recentActivities.length > 0 ? (
+              stats.recentActivities.map((activity) => (
+                <div key={activity.id} className="flex gap-4">
+                  {/* Avatar / Initial */}
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-maroon/10 to-gold/10 border border-gold/20 flex items-center justify-center text-maroon font-bold shrink-0 shadow-sm">
+                    {activity.user.charAt(0)}
+                  </div>
+                  {/* Details */}
+                  <div className="flex-1">
+                    <p className="text-sm font-bold text-maroon-darker">{activity.user}</p>
+                    <p className="text-xs text-maroon-darker/60 mt-0.5 line-clamp-2">{activity.action}</p>
+                    <p className="text-[10px] font-bold text-gold mt-1 uppercase tracking-widest">{activity.time}</p>
+                  </div>
+                  {/* Status Badge */}
+                  <div>
+                    <span className={`text-[10px] px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider whitespace-nowrap
+                      ${activity.status === 'Confirmed' || activity.status === 'Completed' ? 'bg-green-100 text-green-800 border border-green-200' : 
+                        activity.status === 'Cancelled' ? 'bg-red-100 text-red-800 border border-red-200' :
+                        'bg-yellow-100 text-yellow-800 border border-yellow-200'}`}
+                    >
+                      {activity.status}
+                    </span>
+                  </div>
                 </div>
-                {/* Details */}
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-maroon-darker">{activity.user}</p>
-                  <p className="text-xs text-maroon-darker/60 mt-0.5 line-clamp-2">{activity.action}</p>
-                  <p className="text-[10px] font-bold text-gold mt-1 uppercase tracking-widest">{activity.time}</p>
-                </div>
-                {/* Status Badge */}
-                <div>
-                  <span className={`text-[10px] px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider
-                    ${activity.status === 'Confirmed' || activity.status === 'Completed' ? 'bg-maroon/10 text-maroon border border-maroon/20' : 
-                      activity.status === 'Pending' ? 'bg-gold/10 text-[#9c7b16] border border-gold/30' : 
-                      'bg-red-50 text-red-600 border border-red-200'}`}
-                  >
-                    {activity.status}
-                  </span>
-                </div>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-maroon-darker/50">
+                <p>No recent activity found.</p>
               </div>
-            ))}
+            )}
           </div>
 
           <button className="w-full mt-6 py-3 text-sm font-bold text-maroon bg-gradient-to-r from-maroon/5 to-gold/10 hover:from-maroon/10 hover:to-gold/20 border border-gold/20 rounded-xl transition-all tracking-wide">

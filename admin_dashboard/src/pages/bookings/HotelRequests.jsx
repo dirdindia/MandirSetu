@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axiosInstance';
 import { Search, Edit, Check, X, Eye, CalendarDays, MapPin, Users, Hotel, Loader2, ArrowRight } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function HotelRequests() {
   const [requests, setRequests] = useState([]);
@@ -10,6 +11,8 @@ export default function HotelRequests() {
   // Modals state
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [isAlternateModalOpen, setIsAlternateModalOpen] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   // Form states
   const [quoteData, setQuoteData] = useState({ quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
@@ -42,36 +45,59 @@ export default function HotelRequests() {
 
   const handleSendQuote = async (e) => {
     e.preventDefault();
+    setActionLoading(true);
     try {
       await axiosInstance.put(`/hotel-bookings/${selectedRequest._id}/send-quote`, quoteData);
       setIsQuoteModalOpen(false);
       fetchRequests();
+      Swal.fire('Success', 'Quote sent successfully!', 'success');
     } catch (error) {
       console.error('Error sending quote:', error);
-      alert('Failed to send quote');
+      Swal.fire('Error', 'Failed to send quote', 'error');
+    } finally {
+      setActionLoading(false);
     }
   };
 
   const handleProposeAlternate = async (e) => {
     e.preventDefault();
+    setActionLoading(true);
     try {
       await axiosInstance.put(`/hotel-bookings/${selectedRequest._id}/propose-alternate`, alternateData);
       setIsAlternateModalOpen(false);
       fetchRequests();
+      Swal.fire('Success', 'Alternate dates proposed!', 'success');
     } catch (error) {
       console.error('Error proposing alternate:', error);
-      alert('Failed to propose alternate');
+      Swal.fire('Error', 'Failed to propose alternate', 'error');
+    } finally {
+      setActionLoading(false);
     }
   };
 
   const handleStatusUpdate = async (id, status) => {
-    if (!window.confirm(`Are you sure you want to mark this as ${status}?`)) return;
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to mark this booking as ${status}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#791916',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, update it!'
+    });
+    
+    if (!result.isConfirmed) return;
+    
+    setActionLoading(true);
     try {
       await axiosInstance.put(`/hotel-bookings/${id}/status`, { status });
       fetchRequests();
+      Swal.fire('Updated!', `Booking has been marked as ${status}.`, 'success');
     } catch (error) {
       console.error('Error updating status:', error);
-      alert('Failed to update status');
+      Swal.fire('Error', 'Failed to update status', 'error');
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -118,7 +144,7 @@ export default function HotelRequests() {
                 <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Dates</th>
                 <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Rooms/Guests</th>
                 <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider text-right">Actions</th>
+                <th className="px-6 py-4 text-sm font-bold text-maroon uppercase tracking-wider text-left">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gold/10">
@@ -151,12 +177,23 @@ export default function HotelRequests() {
                       </div>
                       {req.roomType && <div className="text-xs text-maroon-darker/60 capitalize">{req.roomType}</div>}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(req.status)}`}>
                         {req.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right space-x-2">
+                    <td className="px-6 py-4 text-left space-x-2 whitespace-nowrap">
+                      <button
+                        onClick={() => {
+                          setSelectedRequest(req);
+                          setIsViewModalOpen(true);
+                        }}
+                        className="px-3 py-1.5 text-xs font-bold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors inline-flex items-center gap-1"
+                        title="View Details"
+                      >
+                        <Eye size={14} /> View
+                      </button>
+                      
                       {req.status === 'Pending Request' && (
                         <>
                           <button
@@ -190,8 +227,9 @@ export default function HotelRequests() {
                       
                       {req.status === 'Confirmed' && (
                          <button
+                         disabled={actionLoading}
                          onClick={() => handleStatusUpdate(req._id, 'Completed')}
-                         className="px-3 py-1.5 text-xs font-bold bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                         className="px-3 py-1.5 text-xs font-bold bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                        >
                          Mark Completed
                        </button>
@@ -199,8 +237,9 @@ export default function HotelRequests() {
                       
                       {(req.status === 'Pending Request' || req.status === 'Quote Sent' || req.status === 'Alternate Proposed') && (
                          <button
+                         disabled={actionLoading}
                          onClick={() => handleStatusUpdate(req._id, 'Cancelled')}
-                         className="px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+                         className="px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
                        >
                          Reject
                        </button>
@@ -242,8 +281,11 @@ export default function HotelRequests() {
                 <textarea value={quoteData.staffMessage} onChange={(e) => setQuoteData({...quoteData, staffMessage: e.target.value})} className="w-full px-4 py-2 rounded-xl border border-gold/30 focus:outline-none focus:border-maroon focus:ring-1 focus:ring-maroon" rows="3" placeholder="Rooms are available. Please pay the advance to confirm..."></textarea>
               </div>
               <div className="flex gap-3 pt-4">
-                <button type="button" onClick={() => setIsQuoteModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors">Cancel</button>
-                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">Send Quote</button>
+                <button type="button" disabled={actionLoading} onClick={() => setIsQuoteModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={actionLoading} className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md flex items-center justify-center disabled:opacity-70">
+                  {actionLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  Send Quote
+                </button>
               </div>
             </form>
           </div>
@@ -299,10 +341,117 @@ export default function HotelRequests() {
               </div>
 
               <div className="flex gap-3 pt-4">
-                <button type="button" onClick={() => setIsAlternateModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors">Cancel</button>
-                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">Propose Alternate</button>
+                <button type="button" disabled={actionLoading} onClick={() => setIsAlternateModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={actionLoading} className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md flex items-center justify-center disabled:opacity-70">
+                  {actionLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  Propose Alternate
+                </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Details Modal */}
+      {isViewModalOpen && selectedRequest && (
+        <div className="fixed inset-0 bg-maroon-darker/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-gold/20 flex justify-between items-center bg-premium sticky top-0">
+              <h3 className="font-bold text-maroon text-lg font-serif flex items-center gap-2">
+                Booking Details
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${getStatusColor(selectedRequest.status)}`}>
+                  {selectedRequest.status}
+                </span>
+              </h3>
+              <button onClick={() => setIsViewModalOpen(false)} className="text-maroon-darker/50 hover:text-maroon"><X size={20} /></button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto space-y-6">
+              {/* Customer & Hotel Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Devotee Information</h4>
+                  <div className="space-y-2 text-sm text-maroon-darker">
+                    <p><strong className="font-semibold text-gray-600">Name:</strong> {selectedRequest.user?.name || 'N/A'}</p>
+                    <p><strong className="font-semibold text-gray-600">Email:</strong> {selectedRequest.user?.email || 'N/A'}</p>
+                    <p><strong className="font-semibold text-gray-600">Phone:</strong> {selectedRequest.user?.phone || 'N/A'}</p>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Hotel Information</h4>
+                  <div className="space-y-2 text-sm text-maroon-darker">
+                    <p><strong className="font-semibold text-gray-600">Hotel:</strong> {selectedRequest.hotel?.name || 'N/A'}</p>
+                    <p><strong className="font-semibold text-gray-600">Booking ID:</strong> {selectedRequest._id}</p>
+                    <p><strong className="font-semibold text-gray-600">Requested On:</strong> {new Date(selectedRequest.createdAt).toLocaleString('en-IN')}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Booking Details */}
+              <div className="bg-premium p-5 rounded-xl border border-gold/30">
+                <h4 className="text-sm font-bold text-maroon-darker mb-4 border-b border-gold/20 pb-2">Stay Details</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div>
+                    <p className="text-xs text-maroon-darker/60 mb-1">Check-in</p>
+                    <p className="font-bold text-maroon-darker">{formatDate(selectedRequest.checkInDate)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-maroon-darker/60 mb-1">Check-out</p>
+                    <p className="font-bold text-maroon-darker">{formatDate(selectedRequest.checkOutDate)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-maroon-darker/60 mb-1">Rooms</p>
+                    <p className="font-bold text-maroon-darker">{selectedRequest.roomsRequired}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-maroon-darker/60 mb-1">Guests</p>
+                    <p className="font-bold text-maroon-darker">{selectedRequest.guests?.adults} Adults, {selectedRequest.guests?.children} Children</p>
+                  </div>
+                </div>
+                
+                {selectedRequest.roomType && (
+                  <div className="mt-4 pt-4 border-t border-gold/10">
+                    <p className="text-xs text-maroon-darker/60 mb-1">Requested Room Type</p>
+                    <p className="font-bold text-maroon-darker">{selectedRequest.roomType}</p>
+                  </div>
+                )}
+
+                {selectedRequest.specialRequests && (
+                  <div className="mt-4 bg-white p-3 rounded-lg border border-gold/20">
+                    <p className="text-xs text-maroon-darker/60 mb-1 font-bold">Special Requests / Notes</p>
+                    <p className="text-sm text-maroon-darker italic">{selectedRequest.specialRequests}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Pricing & Quotes (If any) */}
+              {(selectedRequest.quotedTotalAmount || selectedRequest.status === 'Confirmed') && (
+                <div className="bg-green-50 p-5 rounded-xl border border-green-100">
+                  <h4 className="text-sm font-bold text-green-800 mb-4 border-b border-green-200 pb-2">Pricing & Payment</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs text-green-700/70 mb-1">Total Amount</p>
+                      <p className="font-bold text-green-800 text-lg">₹{selectedRequest.quotedTotalAmount || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-green-700/70 mb-1">Advance Required</p>
+                      <p className="font-bold text-green-800 text-lg">₹{selectedRequest.advanceRequired || 'N/A'}</p>
+                    </div>
+                  </div>
+                  {selectedRequest.paymentStatus && (
+                    <div className="mt-3">
+                      <p className="text-xs text-green-700/70 mb-1">Payment Status</p>
+                      <p className="font-bold text-green-800">{selectedRequest.paymentStatus}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            
+            <div className="p-4 border-t border-gold/20 flex justify-end gap-3 bg-gray-50">
+              <button onClick={() => setIsViewModalOpen(false)} className="px-6 py-2 rounded-xl font-bold text-maroon bg-white border border-maroon hover:bg-maroon/5 transition-colors">Close</button>
+            </div>
           </div>
         </div>
       )}

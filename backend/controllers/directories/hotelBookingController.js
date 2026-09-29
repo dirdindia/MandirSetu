@@ -1,4 +1,4 @@
-import HotelBooking from '../../models/ecommerce/HotelBooking.js';
+import HotelBooking from '../../models/directories/HotelBooking.js';
 import User from '../../models/users/User.js';
 import Hotel from '../../models/directories/Hotel.js';
 import Razorpay from 'razorpay';
@@ -14,6 +14,75 @@ const razorpay = new Razorpay({
 // @desc    Create a new hotel booking request
 // @route   POST /api/hotel-bookings/request
 // @access  Private
+// @desc    Get live availability for a hotel
+// @route   GET /api/hotel-bookings/availability/:hotelId
+// @access  Public
+export const getAvailability = async (req, res, next) => {
+  try {
+    const { hotelId } = req.params;
+    const { checkInDate, checkOutDate } = req.query;
+
+    if (!checkInDate || !checkOutDate) {
+      return res.status(400).json({ success: false, message: 'Check-in and Check-out dates are required' });
+    }
+
+    const checkIn = new Date(checkInDate);
+    const checkOut = new Date(checkOutDate);
+
+    // Get all rooms for the hotel
+    const Room = (await import('../../models/directories/Room.js')).default;
+    const rooms = await Room.find({ hotel: hotelId, isAvailable: true });
+
+    // Get overlapping bookings
+    // A booking overlaps if: booking.checkInDate < checkOut AND booking.checkOutDate > checkIn
+    const overlappingBookings = await HotelBooking.find({
+      hotel: hotelId,
+      status: { $in: ['Confirmed', 'Quote Sent'] },
+      $or: [
+        {
+          checkInDate: { $lt: checkOut },
+          checkOutDate: { $gt: checkIn }
+        },
+        {
+          proposedCheckInDate: { $lt: checkOut },
+          proposedCheckOutDate: { $gt: checkIn }
+        }
+      ]
+    });
+
+    // Calculate booked rooms per roomType
+    const bookedRoomsCount = {};
+    overlappingBookings.forEach(booking => {
+      // Use proposed RoomType if exists, otherwise original
+      const type = booking.proposedRoomType || booking.roomType;
+      const count = booking.proposedRooms || booking.roomsRequired;
+      
+      if (type) {
+        if (!bookedRoomsCount[type]) bookedRoomsCount[type] = 0;
+        bookedRoomsCount[type] += count;
+      }
+    });
+
+    // Calculate availability
+    const availableRooms = rooms.map(room => {
+      const booked = bookedRoomsCount[room.roomType] || 0;
+      const available = Math.max(0, room.totalRooms - booked);
+      
+      return {
+        ...room.toObject(),
+        availableRooms: available
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: availableRooms
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const createRequest = async (req, res, next) => {
   try {
     const { hotelId, checkInDate, checkOutDate, guests, roomsRequired, roomType, specialRequests } = req.body;

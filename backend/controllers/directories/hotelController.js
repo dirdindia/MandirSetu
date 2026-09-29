@@ -13,17 +13,21 @@ export const createHotel = async (req, res) => {
       return res.status(400).json({ message: error.details[0].message });
     }
 
-    if (req.user && req.user.role === 'staff') {
-      const user = await User.findById(req.user._id);
-      if (user) {
-        const staffProfile = await Staff.findOne({
-          $or: [{ 'contact.email': user.email }, { 'contact.phone': user.phone }]
-        });
-        if (staffProfile) {
-          req.body.onboardedBy = staffProfile._id;
-          if (staffProfile.employment) {
-            if (staffProfile.employment.assignedMandir) req.body.mandir = staffProfile.employment.assignedMandir;
-            if (staffProfile.employment.assignedDham) req.body.dham = staffProfile.employment.assignedDham;
+    if (req.user) {
+      if (req.user.role === 'admin') {
+        req.body.onboardedByAdmin = req.user._id;
+      } else if (req.user.role === 'staff' || req.user.role === 'admin_staff') {
+        const user = await User.findById(req.user._id);
+        if (user) {
+          const staffProfile = await Staff.findOne({
+            $or: [{ user: user._id }, { 'contact.email': user.email }, { 'contact.phone': user.phone }]
+          });
+          if (staffProfile) {
+            req.body.onboardedBy = staffProfile._id;
+            if (staffProfile.employment) {
+              if (staffProfile.employment.assignedMandir) req.body.mandir = staffProfile.employment.assignedMandir;
+              if (staffProfile.employment.assignedDham) req.body.dham = staffProfile.employment.assignedDham;
+            }
           }
         }
       }

@@ -28,7 +28,7 @@ import paymentRoutes from './routes/ecommerce/paymentRoutes.js';
 import orderRoutes from './routes/ecommerce/orderRoutes.js';
 import eventRoutes from './routes/core/eventRoutes.js';
 import bulkBookingRoutes from './routes/ecommerce/bulkBooking.routes.js';
-import hotelBookingRoutes from './routes/ecommerce/hotelBookingRoutes.js';
+import hotelBookingRoutes from './routes/directories/hotelBookingRoutes.js';
 import hotelPartnerRoutes from './routes/partner/hotelPartnerRoutes.js';
 import User from './models/users/User.js';
 

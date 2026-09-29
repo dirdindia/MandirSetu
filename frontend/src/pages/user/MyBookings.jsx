@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api';
-import { CalendarDays, Hotel, CreditCard, Check, X, ArrowRight } from 'lucide-react';
+import { CalendarDays, Hotel, CreditCard, Check, X, ArrowRight, Loader2 } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function MyBookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoadingId, setActionLoadingId] = useState(null);
 
   useEffect(() => {
     fetchBookings();
@@ -23,13 +25,16 @@ export default function MyBookings() {
   };
 
   const handleAcceptAlternate = async (bookingId) => {
+    setActionLoadingId(bookingId);
     try {
       await api.put(`/hotel-bookings/${bookingId}/accept-alternate`);
       fetchBookings();
-      alert('Alternate dates accepted successfully. You can now pay the advance to confirm.');
+      Swal.fire('Success', 'Alternate dates accepted successfully. You can now pay the advance to confirm.', 'success');
     } catch (error) {
       console.error('Error accepting alternate:', error);
-      alert('Failed to accept alternate dates');
+      Swal.fire('Error', 'Failed to accept alternate dates', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -44,23 +49,26 @@ export default function MyBookings() {
   };
 
   const handlePayAdvance = async (bookingId) => {
+    setActionLoadingId(bookingId);
     const isScriptLoaded = await loadRazorpayScript();
     if (!isScriptLoaded) {
-      alert('Razorpay SDK failed to load. Are you online?');
+      Swal.fire('Error', 'Razorpay SDK failed to load. Are you online?', 'error');
+      setActionLoadingId(null);
       return;
     }
 
     try {
       // 1. Create order
-      const { data } = await api.post(`/hotel-bookings/${bookingId}/pay-advance`);
+      const res = await api.post(`/hotel-bookings/${bookingId}/pay-advance`);
+      const { order } = res.data.data;
       
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_YourKeyIdHere',
-        amount: data.amount,
-        currency: data.currency,
+        amount: order.amount,
+        currency: order.currency,
         name: 'MandirSetu Booking',
         description: 'Advance Payment for Hotel Booking',
-        order_id: data.orderId,
+        order_id: order.id,
         handler: async function (response) {
           try {
             // 2. Verify payment
@@ -69,11 +77,11 @@ export default function MyBookings() {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature
             });
-            alert('Payment successful! Your booking is confirmed.');
+            Swal.fire('Success', 'Payment successful! Your booking is confirmed.', 'success');
             fetchBookings();
           } catch (err) {
             console.error('Payment verification failed:', err);
-            alert('Payment verification failed. Please contact support.');
+            Swal.fire('Error', 'Payment verification failed. Please contact support.', 'error');
           }
         },
         theme: {
@@ -85,7 +93,9 @@ export default function MyBookings() {
       paymentObject.open();
     } catch (error) {
       console.error('Payment initialization failed:', error);
-      alert('Failed to initialize payment.');
+      Swal.fire('Error', 'Failed to initialize payment.', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -202,9 +212,11 @@ export default function MyBookings() {
                         </p>
                         <button 
                           onClick={() => handleAcceptAlternate(booking._id)}
-                          className="px-4 py-2 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2 text-sm"
+                          disabled={actionLoadingId === booking._id}
+                          className="px-4 py-2 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                          <Check size={16} /> Accept Alternate Dates
+                          {actionLoadingId === booking._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check size={16} />}
+                          Accept Alternate Dates
                         </button>
                       </div>
                     )}
@@ -212,9 +224,11 @@ export default function MyBookings() {
                     {(booking.status === 'Quote Sent' || (booking.status === 'Alternate Proposed' && booking.advanceRequired > 0)) && (
                       <button 
                         onClick={() => handlePayAdvance(booking._id)}
-                        className="px-6 py-2.5 bg-maroon text-white font-bold rounded-xl hover:bg-maroon-darker transition-colors flex items-center gap-2 shadow-md shadow-maroon/20"
+                        disabled={actionLoadingId === booking._id}
+                        className="px-6 py-2.5 bg-maroon text-white font-bold rounded-xl hover:bg-maroon-darker transition-colors flex items-center gap-2 shadow-md shadow-maroon/20 disabled:opacity-70 disabled:cursor-not-allowed"
                       >
-                        <CreditCard size={18} /> Pay Advance (₹{booking.advanceRequired})
+                        {actionLoadingId === booking._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard size={18} />}
+                        Pay Advance (₹{booking.advanceRequired})
                       </button>
                     )}
 

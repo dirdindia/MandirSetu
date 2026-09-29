@@ -8,14 +8,15 @@ import {
   addRoom, 
   updateRoom, 
   deleteRoom,
-  getPartnerBookings
+  getPartnerBookings,
+  getHotelDashboardStats
 } from '../../controllers/partner/hotelPartnerController.js';
 
 import {
   sendQuote,
   proposeAlternate,
   updateStatus
-} from '../../controllers/ecommerce/hotelBookingController.js';
+} from '../../controllers/directories/hotelBookingController.js';
 
 const router = express.Router();
 
@@ -38,5 +39,8 @@ router.get('/bookings', getPartnerBookings);
 router.put('/bookings/:id/send-quote', sendQuote);
 router.put('/bookings/:id/propose-alternate', proposeAlternate);
 router.put('/bookings/:id/status', updateStatus);
+
+// Dashboard Stats
+router.get('/dashboard-stats', getHotelDashboardStats);
 
 export default router;
