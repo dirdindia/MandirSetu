@@ -99,6 +99,7 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
             <div className="flex-1 min-w-0 overflow-hidden">
               <p className="text-sm font-bold text-maroon truncate">{userName}</p>
               <p className="text-xs text-maroon-darker/60 truncate">{userEmail}</p>
+              <p className="text-[10px] text-gold font-semibold uppercase tracking-wider mt-0.5">Hotel Partner</p>
             </div>
           )}
           {isCollapsed && (

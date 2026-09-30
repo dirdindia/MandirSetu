@@ -43,6 +43,7 @@ export const restaurantValidationSchema = Joi.object({
   description: Joi.string().allow('').trim(),
   cuisine: Joi.array().items(Joi.string().trim()).optional(),
   isVegetarianOnly: Joi.boolean().optional(),
+  offersPrasadam: Joi.boolean().optional(),
   averageCostForTwo: Joi.number().optional(),
   schedule: Joi.object({
     openTime: Joi.string().allow('').trim(),

@@ -44,8 +44,8 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Mandirs List', path: '/mandirs', icon: <Landmark size={16} /> },
         { name: 'Dhams List', path: '/dhams', icon: <Landmark size={16} /> },
-        { name: 'Hotels List', path: '/hotels', icon: <Building size={16} /> },
-        { name: 'Restaurants List', path: '/restaurants', icon: <Coffee size={16} /> },
+        { name: 'Hotels/Ashrams List', path: '/hotels', icon: <Building size={16} /> },
+        { name: 'Restaurants/Kitchens List', path: '/restaurants', icon: <Coffee size={16} /> },
         { name: 'Local Vendors List', path: '/local-vendors', icon: <Store size={16} /> },
         { name: 'Sevadar List', path: '/staff', icon: <Users size={16} /> },
         { name: 'Sevadar Requests', path: '/sevadar-requests', icon: <UserPlus size={16} /> },
@@ -58,8 +58,8 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Onboard Mandir', path: '/onboard-mandir', icon: <Landmark size={16} /> },
         { name: 'Onboard Dham', path: '/onboard-dham', icon: <Landmark size={16} /> },
-        { name: 'Onboard Hotel', path: '/onboard-hotel', icon: <Building size={16} /> },
-        { name: 'Onboard Restaurant', path: '/onboard-restaurant', icon: <Coffee size={16} /> },
+        { name: 'Onboard Hotel/Ashram', path: '/onboard-hotel', icon: <Building size={16} /> },
+        { name: 'Onboard Restaurant/Kitchen', path: '/onboard-restaurant', icon: <Coffee size={16} /> },
         { name: 'Onboard Local Vendor', path: '/onboard-local-vendor', icon: <Store size={16} /> },
         { name: 'Hire Staff', path: '/hire-staff', icon: <Users size={16} /> },
         { name: 'Create Event', path: '/create-event', icon: <CalendarDays size={16} /> }

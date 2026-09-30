@@ -255,7 +255,7 @@ export default function Home() {
 
         {/* Integrated Search Bar */}
         <motion.div 
-          className="w-full max-w-3xl bg-white/95 backdrop-blur rounded-full p-2 flex items-center shadow-xl shadow-maroon/10 border border-gold/30 mx-auto"
+          className="w-full max-w-3xl bg-premium shadow-md shadow-maroon/5/95 backdrop-blur rounded-full p-2 flex items-center shadow-xl shadow-maroon/10 border border-gold/30 mx-auto"
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={isInitialLoading ? { opacity: 0, scale: 0.9, y: 20 } : { opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 1.2, type: 'spring', stiffness: 100 }}
@@ -274,11 +274,11 @@ export default function Home() {
         {/* LEFT COLUMN: Sidebar Filter, Quick Info & Events */}
         <aside className="w-full lg:w-72 xl:w-80 flex flex-col gap-6 shrink-0 z-40 sticky top-28 max-h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-1 pb-4" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d4af37 transparent' }}>
           
-          <div className="bg-white p-6 rounded-3xl shadow-xl shadow-maroon/5 border border-gold/20">
+          <div className="bg-premium border border-gold/20 shadow-xl p-6 rounded-3xl shadow-xl shadow-maroon/5 border border-gold/20">
             <h3 className="text-xl font-serif text-maroon mb-6 border-b border-gold/20 pb-4">View By</h3>
             
             <div className="mb-6">
-              <h4 className="text-sm font-bold text-maroon-darker/50 uppercase tracking-widest mb-3">Category</h4>
+              <h4 className="text-sm font-bold text-maroon-darker/80 uppercase tracking-widest mb-3">Category</h4>
               <div className="flex flex-col gap-2">
                 {sects.map(sect => (
                   <button 
@@ -294,24 +294,24 @@ export default function Home() {
             </div>
 
             <div className="mb-6">
-              <h4 className="text-sm font-bold text-maroon-darker/50 uppercase tracking-widest mb-3">State</h4>
+              <h4 className="text-sm font-bold text-maroon-darker/80 uppercase tracking-widest mb-3">State</h4>
               <select 
                 value={selectedState} 
                 onChange={(e) => setSelectedState(e.target.value)}
                 className="w-full bg-premium border border-gold/30 text-maroon-darker rounded-xl px-4 py-2.5 focus:outline-none focus:border-maroon transition-colors"
               >
-                {statesList.map(state => <option key={state} value={state === 'All' ? '' : state}>{state}</option>)}
+                {statesList.map(state => <option key={state} value={state === 'All' ? '' : state} className="bg-premium text-maroon-darker">{state}</option>)}
               </select>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-maroon-darker/50 uppercase tracking-widest mb-3">City</h4>
+              <h4 className="text-sm font-bold text-maroon-darker/80 uppercase tracking-widest mb-3">City</h4>
               <select 
                 value={selectedCity} 
                 onChange={(e) => setSelectedCity(e.target.value)}
                 className="w-full bg-premium border border-gold/30 text-maroon-darker rounded-xl px-4 py-2.5 focus:outline-none focus:border-maroon transition-colors"
               >
-                {citiesList.map(city => <option key={city} value={city === 'All' ? '' : city}>{city}</option>)}
+                {citiesList.map(city => <option key={city} value={city === 'All' ? '' : city} className="bg-premium text-maroon-darker">{city}</option>)}
               </select>
             </div>
           </div>
@@ -337,10 +337,10 @@ export default function Home() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {dhams.filter(d => d.name.toLowerCase().includes(searchQuery.toLowerCase()) || (d.location?.city || '').toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 6).map((dham) => (
-                  <div key={dham._id} className={`bg-white rounded-2xl overflow-hidden shadow-lg shadow-maroon/5 border group flex flex-col hover:-translate-y-1 transition-transform ${previewItem?._id === dham._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'}`}>
+                  <div key={dham._id} className={`bg-premium shadow-md shadow-maroon/5 rounded-2xl overflow-hidden shadow-lg shadow-maroon/5 border group flex flex-col hover:-translate-y-1 transition-transform ${previewItem?._id === dham._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'}`}>
                     <div className="h-32 overflow-hidden relative shrink-0">
                       <img src={dham.profilePic || `https://ui-avatars.com/api/?name=${encodeURIComponent(dham.name)}&background=791916&color=d4af37`} alt={dham.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(dham.name)}&background=791916&color=d4af37` }} />
-                      <div className="absolute top-2 right-2 bg-white/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">{dham.status === 'active' ? 'Verified' : dham.status}</div>
+                      <div className="absolute top-2 right-2 bg-premium shadow-md shadow-maroon/5/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">{dham.status === 'active' ? 'Verified' : dham.status}</div>
                     </div>
                     <div className="p-3 flex flex-col flex-1 bg-gradient-to-b from-white to-premium">
                       <h3 className="text-lg font-serif text-maroon mb-1 truncate" title={dham.name}>{dham.name}</h3>
@@ -374,10 +374,10 @@ export default function Home() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {temples.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase()) || (t.location?.city || '').toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 6).map((temple) => (
-                  <div key={temple._id} className={`bg-white rounded-2xl overflow-hidden shadow-lg shadow-maroon/5 border group flex flex-col hover:-translate-y-1 transition-transform ${previewItem?._id === temple._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'}`}>
+                  <div key={temple._id} className={`bg-premium shadow-md shadow-maroon/5 rounded-2xl overflow-hidden shadow-lg shadow-maroon/5 border group flex flex-col hover:-translate-y-1 transition-transform ${previewItem?._id === temple._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'}`}>
                     <div className="h-32 overflow-hidden relative shrink-0">
                       <img src={temple.profilePic || `https://ui-avatars.com/api/?name=${encodeURIComponent(temple.name)}&background=791916&color=d4af37`} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(temple.name)}&background=791916&color=d4af37` }} />
-                      <div className="absolute top-2 right-2 bg-white/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">{temple.status === 'active' ? 'Verified' : temple.status}</div>
+                      <div className="absolute top-2 right-2 bg-premium shadow-md shadow-maroon/5/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">{temple.status === 'active' ? 'Verified' : temple.status}</div>
                     </div>
                     <div className="p-3 flex flex-col flex-1 bg-gradient-to-b from-white to-premium">
                       <h3 className="text-lg font-serif text-maroon mb-1 truncate" title={temple.name}>{temple.name}</h3>
@@ -403,7 +403,7 @@ export default function Home() {
         <aside className="w-full lg:w-80 xl:w-96 sticky top-28 shrink-0 z-40 flex flex-col gap-6 max-h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-1 pb-4" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d4af37 transparent' }}>
           
           {/* Quick Info Section */}
-          <div className="bg-white p-6 rounded-3xl shadow-xl shadow-maroon/5 border border-gold/20 relative overflow-hidden">
+          <div className="bg-premium border border-gold/20 shadow-xl p-6 rounded-3xl shadow-xl shadow-maroon/5 border border-gold/20 relative overflow-hidden">
             <h3 className="text-lg font-serif text-maroon mb-4 border-b border-gold/20 pb-3 relative z-10">Quick Info</h3>
             <div className="flex flex-col gap-3 relative z-10 max-h-[200px] overflow-y-auto pr-2 pb-2" style={{ scrollbarWidth: 'thin', scrollbarColor: '#d4af37 transparent' }}>
               {infoCards.map((card, idx) => (
@@ -419,7 +419,7 @@ export default function Home() {
           </div>
 
           {/* Upcoming Events in Right Sidebar */}
-          <div className="bg-white rounded-3xl p-6 shadow-xl shadow-maroon/5 border border-gold/20 sticky top-4">
+          <div className="bg-premium border border-gold/20 shadow-xl rounded-3xl p-6 shadow-xl shadow-maroon/5 border border-gold/20 sticky top-4">
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-gold/20">
               <h3 className="text-lg font-serif text-maroon">Upcoming Events</h3>
               <Link to="/events" className="text-gold text-xs font-semibold hover:text-maroon">All &rarr;</Link>
@@ -526,10 +526,10 @@ export default function Home() {
                 className="h-full"
               >
                 <div className={`h-full ${colorClass} rounded-3xl p-6 shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group flex flex-col items-center text-center`}>
-                  <div className="w-16 h-16 bg-white/80 rounded-full flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition-transform shadow-sm">{srv.icon}</div>
+                  <div className="w-16 h-16 bg-premium shadow-md shadow-maroon/5/80 rounded-full flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition-transform shadow-sm">{srv.icon}</div>
                   <h3 className="text-xl font-serif font-bold mb-3 leading-tight">{srv.title}</h3>
                   <p className="text-sm opacity-80 leading-relaxed mb-6 font-medium flex-1">{srv.desc}</p>
-                  <Link to="/gallery" className="text-sm font-bold uppercase tracking-wider group-hover:bg-white inline-block transition-colors rounded-full px-6 py-2.5 bg-white/60 shadow-sm hover:shadow-md">{srv.buttonText || 'Book Now →'}</Link>
+                  <Link to="/gallery" className="text-sm font-bold uppercase tracking-wider group-hover:bg-premium shadow-md shadow-maroon/5 inline-block transition-colors rounded-full px-6 py-2.5 bg-premium shadow-md shadow-maroon/5/60 shadow-sm hover:shadow-md">{srv.buttonText || 'Book Now →'}</Link>
                 </div>
               </motion.div>
              );
@@ -595,7 +595,7 @@ export default function Home() {
             <div className="flex flex-wrap justify-center gap-4 pt-4">
               <button 
                 onClick={() => setIsSevadarModalOpen(true)}
-                className="px-8 py-3.5 bg-white text-maroon hover:bg-slate-100 font-bold rounded-full transition-all shadow-md active:scale-95 text-sm sm:text-base cursor-pointer"
+                className="px-8 py-3.5 bg-premium shadow-md shadow-maroon/5 text-maroon hover:bg-slate-100 font-bold rounded-full transition-all shadow-md active:scale-95 text-sm sm:text-base cursor-pointer"
               >
                 Apply for Sevadar
               </button>

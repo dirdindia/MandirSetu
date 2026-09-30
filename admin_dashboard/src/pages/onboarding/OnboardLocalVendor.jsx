@@ -156,7 +156,7 @@ export default function OnboardLocalVendor() {
 
       <div className="flex justify-between items-center mb-8 relative">
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gold/20 -z-10 rounded-full"></div>
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-maroon rounded-full transition-all duration-500 ease-out z-0" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
+        {/* <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-maroon rounded-full transition-all duration-500 ease-out z-0" style={{ width: `${((step - 1) / 3) * 100}%` }}></div> */}
         
         {[
           { num: 1, icon: <Store size={18} />, label: 'Basic Info' },
@@ -165,7 +165,7 @@ export default function OnboardLocalVendor() {
           { num: 4, icon: <Phone size={18} />, label: 'Contact' }
         ].map((s) => (
           <div key={s.num} onClick={() => setStep(s.num)} className="flex flex-col items-center gap-2 cursor-pointer group hover:scale-105 transition-transform z-10">
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-all duration-300 ${step >= s.num ? 'bg-maroon/50 border-blue-100 text-white shadow-md shadow-blue-500/30' : 'bg-gold/10 border-white text-maroon-darker/40 group-hover:border-blue-200'}`}>
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400  dark:border-slate-900 group-hover:border-gold/30'}`}>
               {s.icon}
             </div>
             <span className={`text-xs font-bold transition-colors ${step >= s.num ? 'text-maroon' : 'text-maroon-darker/40 group-hover:text-maroon'}`}>{s.label}</span>

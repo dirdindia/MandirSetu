@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ApplySevadarModal from '../../components/ApplySevadarModal';
 
 export default function About() {
+  const [isSevadarModalOpen, setIsSevadarModalOpen] = useState(false);
+  
   const pillars = [
     {
       icon: '🤝',
@@ -103,7 +107,7 @@ export default function About() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {pillars.map((plr, idx) => (
-            <div key={idx} className="bg-white border border-gold/20 p-10 rounded-3xl shadow-sm hover:shadow-xl hover:shadow-maroon/5 transition-all text-center group">
+            <div key={idx} className="bg-premium shadow-md shadow-maroon/5 border border-gold/20 p-10 rounded-3xl shadow-sm hover:shadow-xl hover:shadow-maroon/5 transition-all text-center group">
               <div className="w-20 h-20 mx-auto bg-gold/10 rounded-full flex items-center justify-center text-4xl mb-6 border border-gold/30 group-hover:bg-maroon transition-colors duration-500">
                 <span className="group-hover:scale-110 transition-transform">{plr.icon}</span>
               </div>
@@ -131,12 +135,12 @@ export default function About() {
                 Our hired Agents live at the pilgrimage site. They act as your host, quality-controller, and emergency helper, ensuring your rituals go smoothly and packages are dispatched on time.
               </p>
               <div className="pt-6">
-                <Link
-                  to="/signup"
+                <button
+                  onClick={() => setIsSevadarModalOpen(true)}
                   className="inline-flex px-8 py-3.5 bg-gold text-maroon-darker font-bold rounded-full hover:bg-[#c29b26] transition-all shadow-md active:scale-95 text-sm sm:text-base cursor-pointer"
                 >
-                  Apply as Temple Agent &rarr;
-                </Link>
+                  Become a Sevadar (Dham or Mandir) &rarr;
+                </button>
               </div>
             </div>
             
@@ -145,7 +149,7 @@ export default function About() {
               {[
                 { name: 'Rahul Sharma', role: 'Kedarnath Cluster Agent', color: 'bg-gold/20 text-gold' },
                 { name: 'Suresh K. Iyer', role: 'Tirupati Cluster Agent', color: 'bg-premium/20 text-premium' },
-                { name: 'Amit Pandey', role: 'Varanasi Cluster Agent', color: 'bg-white/10 text-white' }
+                { name: 'Amit Pandey', role: 'Varanasi Cluster Agent', color: 'bg-premium shadow-md shadow-maroon/5/10 text-white' }
               ].map((agent, i) => (
                 <div key={i} className="bg-black/20 border border-gold/20 p-5 rounded-2xl flex items-center space-x-5 hover:bg-black/30 transition-colors backdrop-blur-sm">
                   <div className={`w-12 h-12 rounded-full ${agent.color} border border-current flex items-center justify-center font-bold text-xl`}>
@@ -165,6 +169,11 @@ export default function About() {
         </div>
       </section>
 
+      {/* Apply Sevadar Modal */}
+      <ApplySevadarModal 
+        isOpen={isSevadarModalOpen} 
+        onClose={() => setIsSevadarModalOpen(false)} 
+      />
     </div>
   );
 }

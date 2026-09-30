@@ -31,6 +31,7 @@ export default function OnboardRestaurant() {
     cuisine: editData?.cuisine || [],
     amenities: editData?.amenities || [],
     isVegetarianOnly: editData?.isVegetarianOnly || false,
+    offersPrasadam: editData?.offersPrasadam || false,
     averageCostForTwo: editData?.averageCostForTwo || '',
     seatingCapacity: editData?.seatingCapacity || '',
     fssaiLicense: editData?.fssaiLicense || '',
@@ -163,6 +164,7 @@ export default function OnboardRestaurant() {
         name: formData.name, description: formData.description,
         cuisine: formData.cuisine, amenities: formData.amenities,
         isVegetarianOnly: formData.isVegetarianOnly,
+        offersPrasadam: formData.offersPrasadam,
         averageCostForTwo: formData.averageCostForTwo ? Number(formData.averageCostForTwo) : undefined,
         seatingCapacity: formData.seatingCapacity ? Number(formData.seatingCapacity) : undefined,
         fssaiLicense: formData.fssaiLicense,
@@ -173,8 +175,8 @@ export default function OnboardRestaurant() {
         profilePic: formData.profilePic, gallery: formData.gallery
       };
 
-      if (formData.entityType === 'mandir') payload.mandir_id = formData.entityId;
-      else payload.dham_id = formData.entityId;
+      if (formData.entityType === 'mandir') payload.mandir = formData.entityId;
+      else payload.dham = formData.entityId;
 
       if (isEditMode) {
         await api.put(`/restaurants/${editData._id}`, payload);
@@ -183,7 +185,7 @@ export default function OnboardRestaurant() {
       } else {
         await api.post('/restaurants', payload);
         Swal.fire({ icon: 'success', title: 'Onboarded!', text: 'Restaurant successfully added.', customClass: { confirmButton: 'bg-maroon text-white rounded-xl' } });
-        setFormData({ name: '', description: '', cuisine: [], amenities: [], isVegetarianOnly: false, averageCostForTwo: '', seatingCapacity: '', fssaiLicense: '', openTime: '', closeTime: '', alwaysOpen: false, address: '', city: '', state: '', pincode: '', latitude: '', longitude: '', managerName: '', phone: '', email: '', website: '', profilePic: '', gallery: [], entityType: 'mandir', entityId: '' });
+        setFormData({ name: '', description: '', cuisine: [], amenities: [], isVegetarianOnly: false, offersPrasadam: false, averageCostForTwo: '', seatingCapacity: '', fssaiLicense: '', openTime: '', closeTime: '', alwaysOpen: false, address: '', city: '', state: '', pincode: '', latitude: '', longitude: '', managerName: '', phone: '', email: '', website: '', profilePic: '', gallery: [], entityType: 'mandir', entityId: '' });
         setStep(1);
       }
     } catch (err) { Swal.fire({ icon: 'error', title: 'Failed', text: err.response?.data?.message || 'Error occurred.', customClass: { confirmButton: 'bg-maroon text-white rounded-xl' } }); } finally { setLoading(false); }
@@ -237,10 +239,14 @@ export default function OnboardRestaurant() {
                 <label className="block text-sm font-bold text-maroon-darker/80  mb-2">FSSAI License No.</label>
                 <input type="text" name="fssaiLicense" value={formData.fssaiLicense} onChange={handleChange} className="w-full px-4 py-3 bg-premium  border border-gold/30  rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none transition-all" placeholder="e.g. 10012013000..." />
               </div>
-              <div className="md:col-span-2 pt-2">
+              <div className="md:col-span-2 pt-2 flex flex-col sm:flex-row gap-4">
                 <label className="flex items-center gap-3 font-bold text-maroon-darker/80  bg-premium/50  border border-gold/40  px-5 py-4 rounded-2xl w-full cursor-pointer hover:bg-premium  transition-colors">
                   <input type="checkbox" name="isVegetarianOnly" checked={formData.isVegetarianOnly} onChange={handleChange} className="w-5 h-5 rounded text-maroon focus:ring-maroon" /> 
                   <span className="text-maroon-darker ">Pure Vegetarian Restaurant</span>
+                </label>
+                <label className="flex items-center gap-3 font-bold text-maroon-darker/80  bg-premium/50  border border-gold/40  px-5 py-4 rounded-2xl w-full cursor-pointer hover:bg-premium  transition-colors">
+                  <input type="checkbox" name="offersPrasadam" checked={formData.offersPrasadam} onChange={handleChange} className="w-5 h-5 rounded text-maroon focus:ring-maroon" /> 
+                  <span className="text-maroon-darker ">Offers Prasadam (Bulk Booking)</span>
                 </label>
               </div>
               <div>

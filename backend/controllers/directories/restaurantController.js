@@ -2,6 +2,8 @@ import Restaurant from '../../models/directories/Restaurant.js';
 import Staff from '../../models/users/Staff.js';
 import User from '../../models/users/User.js';
 import { restaurantValidationSchema } from '../../validation/directoryValidation.js';
+import bcrypt from 'bcryptjs';
+import { sendEmail } from '../../utils/emailService.js';
 
 export const createRestaurant = async (req, res) => {
   try {
@@ -25,6 +27,63 @@ export const createRestaurant = async (req, res) => {
         }
       }
     }
+
+    let ownerId = null;
+    if (req.body.contact && req.body.contact.email) {
+      const emailLower = req.body.contact.email.toLowerCase();
+      const phone = req.body.contact.phone;
+      const existingUser = await User.findOne({ 
+        $or: [
+          { email: emailLower },
+          ...(phone ? [{ phone }] : [])
+        ]
+      });
+      if (existingUser) {
+        ownerId = existingUser._id;
+        if (existingUser.role === 'user') {
+          existingUser.role = 'restaurant_partner';
+          await existingUser.save();
+        }
+      } else {
+        const rawPassword = 'Rest@' + Math.floor(1000 + Math.random() * 9000);
+        const hashedPassword = await bcrypt.hash(rawPassword, 10);
+        
+        const newUser = new User({
+          email: req.body.contact.email.toLowerCase(),
+          phone: req.body.contact.phone,
+          name: req.body.contact.managerName || req.body.name,
+          password: hashedPassword,
+          role: 'restaurant_partner'
+        });
+        await newUser.save();
+        ownerId = newUser._id;
+        
+        const emailContent = `
+          <div style="font-family: Arial, sans-serif; max-w: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+            <div style="background-color: #791916; padding: 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-family: 'Georgia', serif;">Mandir Setu</h1>
+            </div>
+            <div style="padding: 30px; background-color: #ffffff;">
+              <h2 style="color: #333333; margin-top: 0;">Welcome to Mandir Setu, ${newUser.name}!</h2>
+              <p style="color: #555555; line-height: 1.6;">Your restaurant/kitchen <strong>${req.body.name}</strong> has been successfully onboarded.</p>
+              
+              <div style="background-color: #f9f9f9; padding: 15px; border-radius: 6px; margin: 25px 0;">
+                <h3 style="margin-top: 0; color: #333333;">Your Partner Dashboard Credentials:</h3>
+                <p style="margin: 5px 0; color: #555555;"><strong>Login URL:</strong> <a href="http://localhost:5176" style="color: #791916;">Partner Dashboard</a></p>
+                <p style="margin: 5px 0; color: #555555;"><strong>Email ID:</strong> ${newUser.email}</p>
+                <p style="margin: 5px 0; color: #555555;"><strong>Password:</strong> ${rawPassword}</p>
+              </div>
+              
+              <p style="color: #555555; line-height: 1.6;">You can now login to manage your restaurant profile and prasadam bookings.</p>
+            </div>
+          </div>
+        `;
+        
+        sendEmail(newUser.email, 'Welcome to Mandir Setu - Partner Account Created', emailContent);
+      }
+    }
+    
+    if (ownerId) req.body.owner = ownerId;
 
     const restaurant = new Restaurant(req.body);
     await restaurant.save();

@@ -76,7 +76,7 @@ export default function Events() {
             {events.map((event) => (
               <div 
                 key={event._id} 
-                className="bg-white border border-gold/20 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-maroon/10 transition-all duration-500 group flex flex-col sm:flex-row"
+                className="bg-premium border border-gold/20 shadow-xl border border-gold/20 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-maroon/10 transition-all duration-500 group flex flex-col sm:flex-row"
               >
                 <div className="sm:w-2/5 h-64 sm:h-auto overflow-hidden relative">
                   <img 

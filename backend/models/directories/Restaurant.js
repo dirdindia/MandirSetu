@@ -5,6 +5,7 @@ const restaurantSchema = new mongoose.Schema({
   description: { type: String, trim: true },
   cuisine: [{ type: String, trim: true }],
   isVegetarianOnly: { type: Boolean, default: false },
+  offersPrasadam: { type: Boolean, default: false },
   averageCostForTwo: { type: Number },
   schedule: {
     openTime: { type: String, trim: true },
@@ -16,6 +17,7 @@ const restaurantSchema = new mongoose.Schema({
   fssaiLicense: { type: String, trim: true },
   mandir: { type: mongoose.Schema.Types.ObjectId, ref: 'Mandir' },
   dham: { type: mongoose.Schema.Types.ObjectId, ref: 'Dham' },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   onboardedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff' },
   location: {
     address: { type: String, required: true },

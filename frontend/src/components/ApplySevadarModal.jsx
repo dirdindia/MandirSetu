@@ -250,10 +250,10 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
+      <div className="bg-premium rounded-3xl overflow-hidden shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95">
         
         {/* Header */}
-        <div className="sticky top-0 bg-white z-10 px-6 py-4 border-b border-gold/20 flex justify-between items-center">
+        <div className="bg-premium z-10 px-6 py-4 border-b border-gold/20 flex justify-between items-center shrink-0">
           <div>
             <h2 className="text-xl font-bold text-maroon">Apply for Sevadar</h2>
             <p className="text-xs text-maroon-darker/60 mt-1">Join our team and serve the community.</p>
@@ -263,7 +263,7 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
           {/* Progress Tracker */}
           <div className="flex items-center justify-between mb-8 relative px-4">
             <div className="absolute left-4 top-1/2 transform -translate-y-1/2 w-[calc(100%-2rem)] h-1 bg-slate-200 -z-10 rounded-full"></div>
@@ -276,7 +276,7 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
               { num: 4, icon: <Phone size={16} />, label: 'Contact' }
             ].map((s) => (
               <div key={s.num} onClick={() => setStep(s.num)} className="flex flex-col items-center gap-2 cursor-pointer group">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400'}`}>
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-premium border-premium shadow-inner shadow-maroon/10 text-slate-400'}`}>
                   {s.icon}
                 </div>
                 <span className={`text-[10px] font-bold uppercase ${step >= s.num ? 'text-maroon' : 'text-slate-400'}`}>{s.label}</span>
@@ -291,36 +291,36 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Full Name *</label>
-                    <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Ramesh Kumar" />
+                    <input type="text" name="name" value={formData.name} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Ramesh Kumar" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Gender *</label>
-                    <select name="gender" value={formData.gender} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
+                    <select name="gender" value={formData.gender} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
+                      <option className="bg-premium text-maroon-darker" value="Male">Male</option>
+                      <option className="bg-premium text-maroon-darker" value="Female">Female</option>
+                      <option className="bg-premium text-maroon-darker" value="Other">Other</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Date of Birth</label>
-                    <input type="date" name="dob" value={formData.dob} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
+                    <input type="date" name="dob" value={formData.dob} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Full Address *</label>
-                    <textarea name="address" rows="2" value={formData.address} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none resize-none" placeholder="Full residential address..."></textarea>
+                    <textarea name="address" rows="2" value={formData.address} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none resize-none" placeholder="Full residential address..."></textarea>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">City</label>
-                    <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
+                    <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-xs font-bold text-maroon-darker/80 mb-1">State</label>
-                      <input type="text" name="state" value={formData.state} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
+                      <input type="text" name="state" value={formData.state} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Pincode</label>
-                      <input type="text" name="pincode" value={formData.pincode} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
+                      <input type="text" name="pincode" value={formData.pincode} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" />
                     </div>
                   </div>
                   
@@ -333,7 +333,7 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                         type="text" 
                         value={quickLocationInput} 
                         onChange={(e) => setQuickLocationInput(e.target.value)} 
-                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none text-xs" 
+                        className="flex-1 px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none text-xs" 
                         placeholder="e.g. 25.3109, 83.0107 OR 8JMP6M8X+28" 
                       />
                       <button 
@@ -346,7 +346,7 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                     </div>
 
                     {fetchedLocationDetails && (
-                      <div className="mb-4 p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
+                      <div className="mb-4 p-3 bg-premium rounded-lg border border-slate-200 shadow-sm">
                         <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fetched Details</h4>
                         <p className="text-xs text-maroon-darker/80 mb-1"><strong>Address:</strong> {fetchedLocationDetails.fullAddress}</p>
                         <div className="flex gap-3 text-xs text-maroon-darker/70">
@@ -369,11 +369,11 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[10px] font-bold text-maroon-darker/70 mb-1">Latitude</label>
-                        <input type="text" name="latitude" value={formData.latitude} onChange={handleChange} className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-maroon text-xs" placeholder="25.3109" />
+                        <input type="text" name="latitude" value={formData.latitude} onChange={handleChange} className="w-full px-2 py-1.5 bg-premium border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-maroon text-xs" placeholder="25.3109" />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-maroon-darker/70 mb-1">Longitude</label>
-                        <input type="text" name="longitude" value={formData.longitude} onChange={handleChange} className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-maroon text-xs" placeholder="83.0107" />
+                        <input type="text" name="longitude" value={formData.longitude} onChange={handleChange} className="w-full px-2 py-1.5 bg-premium border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-maroon text-xs" placeholder="83.0107" />
                       </div>
                     </div>
                   </div>
@@ -387,28 +387,28 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Role / Designation *</label>
-                    <select name="role" value={formData.role} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
-                      <option value="Temple Sevadar">Temple Sevadar (Agent)</option>
-                      <option value="Dham Sevadar">Dham Sevadar (Agent)</option>
+                    <select name="role" value={formData.role} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
+                      <option className="bg-premium text-maroon-darker" value="Temple Sevadar">Temple Sevadar (Agent)</option>
+                      <option className="bg-premium text-maroon-darker" value="Dham Sevadar">Dham Sevadar (Agent)</option>
                     </select>
                   </div>
                   {formData.role === 'Temple Sevadar' ? (
                     <div>
                       <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Select Mandir *</label>
-                      <select name="assignedMandir" value={formData.assignedMandir} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
-                        <option value="">-- Choose Mandir --</option>
+                      <select name="assignedMandir" value={formData.assignedMandir} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
+                        <option className="bg-premium text-maroon-darker" value="">-- Choose Mandir --</option>
                         {mandirs?.map(m => (
-                          <option key={m._id} value={m._id}>{m.name} - {m.location?.city || m.city}</option>
+                          <option className="bg-premium text-maroon-darker" key={m._id} value={m._id}>{m.name} - {m.location?.city || m.city}</option>
                         ))}
                       </select>
                     </div>
                   ) : formData.role === 'Dham Sevadar' ? (
                     <div>
                       <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Select Dham *</label>
-                      <select name="assignedDham" value={formData.assignedDham} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
-                        <option value="">-- Choose Dham --</option>
+                      <select name="assignedDham" value={formData.assignedDham} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none">
+                        <option className="bg-premium text-maroon-darker" value="">-- Choose Dham --</option>
                         {dhams?.map(d => (
-                          <option key={d._id} value={d._id}>{d.name} - {d.location?.city || d.city}</option>
+                          <option className="bg-premium text-maroon-darker" key={d._id} value={d._id}>{d.name} - {d.location?.city || d.city}</option>
                         ))}
                       </select>
                     </div>
@@ -421,7 +421,7 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
             {step === 3 && (
               <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:bg-slate-50 transition-colors">
+                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:bg-premium transition-colors">
                     <UploadCloud className="mx-auto text-maroon mb-2" size={24} />
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Profile Picture</label>
                     <p className="text-[10px] text-maroon-darker/60 mb-2">Upload passport size photo</p>
@@ -443,14 +443,14 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                     )}
                   </div>
 
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:bg-slate-50 transition-colors">
+                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:bg-premium transition-colors">
                     <UploadCloud className="mx-auto text-maroon mb-2" size={24} />
                     <div className="mb-2">
                       <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Document Type</label>
-                      <select name="documentType" value={formData.documentType} onChange={handleChange} className="w-full text-center px-3 py-1.5 bg-white border border-slate-200 rounded-md focus:outline-none text-xs">
-                        <option value="Aadhar Card">Aadhar Card</option>
-                        <option value="PAN Card">PAN Card</option>
-                        <option value="Voter ID">Voter ID</option>
+                      <select name="documentType" value={formData.documentType} onChange={handleChange} className="w-full text-center px-3 py-1.5 bg-premium border border-slate-200 rounded-md focus:outline-none text-xs">
+                        <option className="bg-premium text-maroon-darker" value="Aadhar Card">Aadhar Card</option>
+                        <option className="bg-premium text-maroon-darker" value="PAN Card">PAN Card</option>
+                        <option className="bg-premium text-maroon-darker" value="Voter ID">Voter ID</option>
                       </select>
                     </div>
                     
@@ -484,19 +484,19 @@ export default function ApplySevadarModal({ isOpen, onClose }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Phone Number *</label>
-                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9876543210" />
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9876543210" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Email Address</label>
-                    <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="staff@mandirsetu.com" />
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="staff@mandirsetu.com" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Emergency Contact</label>
-                    <input type="tel" name="emergencyContact" value={formData.emergencyContact} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9123456789" />
+                    <input type="tel" name="emergencyContact" value={formData.emergencyContact} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9123456789" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-maroon-darker/80 mb-1">Create Password *</label>
-                    <input type="text" name="password" value={formData.password} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="For your future staff login" />
+                    <input type="text" name="password" value={formData.password} onChange={handleChange} className="w-full px-3 py-2 bg-premium border border-slate-200 rounded-lg focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="For your future staff login" />
                   </div>
                 </div>
               </div>
