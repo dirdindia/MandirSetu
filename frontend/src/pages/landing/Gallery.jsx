@@ -67,7 +67,7 @@ export default function Gallery() {
             Photo Gallery
           </h1>
           <p className="text-sm sm:text-lg text-premium max-w-2xl mx-auto leading-relaxed drop-shadow-md font-light italic">
-            Glimpses of temples, ashrams, tourists, and holy rituals.
+            Glimpses of temples, tourists, and holy rituals.
           </p>
         </div>
       </section>

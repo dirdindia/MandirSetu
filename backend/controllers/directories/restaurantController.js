@@ -4,6 +4,7 @@ import User from '../../models/users/User.js';
 import { restaurantValidationSchema } from '../../validation/directoryValidation.js';
 import bcrypt from 'bcryptjs';
 import { sendEmail } from '../../utils/emailService.js';
+import Dish from '../../models/directories/Dish.js';
 
 export const createRestaurant = async (req, res) => {
   try {
@@ -130,7 +131,12 @@ export const getRestaurantById = async (req, res) => {
       .populate('mandir', 'name location')
       .populate('dham', 'name location');
     if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' });
-    res.status(200).json(restaurant);
+    
+    const dishes = await Dish.find({ restaurant: req.params.id, isAvailable: true });
+    const restaurantData = restaurant.toObject();
+    restaurantData.dishes = dishes;
+
+    res.status(200).json(restaurantData);
   } catch (error) {
     console.error('Error fetching restaurant details:', error);
     res.status(500).json({ message: 'Server error while fetching restaurant details' });

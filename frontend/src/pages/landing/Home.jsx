@@ -128,7 +128,7 @@ export default function Home() {
   const services = [
     { icon: '🪔', title: 'Puja Booking', desc: 'Book verified pandits for physical rituals or live virtual pujas with sankalp details.' },
     { icon: '📦', title: 'Authentic Prasad', desc: 'Order holy Prasad directly from prominent shrines, shipped fresh and packaged securely.', buttonText: 'Buy Now →' },
-    { icon: '🛕', title: 'Hotel,Ashram & Dharamshala', desc: 'Find clean, safe hotels, ashrams and dharamshalas and stays near the temple gates, curated by local Dham sevak.' },
+    { icon: '🛕', title: 'Hotel & Dharamshala', desc: 'Find clean, safe hotels and dharamshalas near the temple gates, curated by local Dham sevak.' },
     { icon: '🚌', title: 'Yatra Booking', desc: 'Book complete pilgrimage packages, including transportation, stays, and guided tours.' },
     { icon: '🧳', title: 'Tour & Travel', desc: 'Pre-book your travels, local cabs, and guided tours for a hassle-free pilgrimage experience.' },
     { icon: '🛍️', title: 'E-commerce Store', desc: 'Buy authentic temple products, religious items, and souvenirs directly from the temple.', buttonText: 'Shop Now →' }
@@ -560,7 +560,7 @@ export default function Home() {
               Seamlessly organize your pilgrimage for 100 to 1000+ devotees. We handle bulk accommodation, bhandara (food), large-scale transport, and dedicated pujaris so you can focus entirely on your devotion.
             </p>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm font-semibold text-maroon-darker/70 mb-8">
-              <span className="flex items-center gap-1.5"><span className="text-gold text-lg">✓</span> Hotels/Ashrams</span>
+              <span className="flex items-center gap-1.5"><span className="text-gold text-lg">✓</span> Hotels</span>
               <span className="flex items-center gap-1.5"><span className="text-gold text-lg">✓</span> Bhandara</span>
               <span className="flex items-center gap-1.5"><span className="text-gold text-lg">✓</span> Transport</span>
               <span className="flex items-center gap-1.5"><span className="text-gold text-lg">✓</span> VIP Darshan</span>

@@ -11,6 +11,7 @@ import LocalVendorList from './pages/directories/LocalVendorList';
 import Layout from './components/Layout';
 import GroupBookings from './pages/GroupBookings';
 import HotelRequests from './pages/bookings/HotelRequests';
+import RestaurantRequests from './pages/bookings/RestaurantRequests';
 import EventBookings from './pages/bookings/EventBookings';
 import CreateEvent from './pages/onboarding/CreateEvent';
 import EventsList from './pages/directories/EventsList';
@@ -44,6 +45,7 @@ function App() {
           <Route path="/directories/events" element={<EventsList />} />
           <Route path="/group-bookings" element={<GroupBookings />} />
           <Route path="/bookings/hotels" element={<HotelRequests />} />
+          <Route path="/bookings/restaurants" element={<RestaurantRequests />} />
           <Route path="/bookings/events" element={<EventBookings />} />
           
           <Route path="/ecommerce/overview" element={<Overview />} />

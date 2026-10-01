@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Building, MapPin, Search, Star, Hotel, Store, Coffee } from 'lucide-react';
+import { Building, MapPin, Search, Star, Hotel, Store, Coffee, Landmark, Users } from 'lucide-react';
 import api from '../../api';
 
 export default function ServiceList() {
@@ -11,10 +11,11 @@ export default function ServiceList() {
 
   const tabs = [
     { id: 'hotels', label: 'Hotels', icon: <Hotel size={18} /> },
-    { id: 'ashrams', label: 'Ashrams', icon: <Building size={18} /> },
-    { id: 'restaurants', label: 'Restaurants', icon: <Coffee size={18} /> },
-    { id: 'shops', label: 'Shops', icon: <Store size={18} /> },
-    { id: 'tours', label: 'Tours & Travels', icon: <MapPin size={18} />, disabled: true }
+    { id: 'restaurants', label: 'Kitchen / Restaurant', icon: <Coffee size={18} /> },
+    { id: 'shops', label: 'Local Ecommerce', icon: <Users size={18} /> },
+    { id: 'prasadam', label: 'Prasadam', icon: <Store size={18} /> },
+    { id: 'tours', label: 'Yatra', icon: <MapPin size={18} /> },
+    { id: 'mandirs', label: 'Darshan', icon: <Landmark size={18} /> }
   ];
 
   const handleTabChange = (newType) => {

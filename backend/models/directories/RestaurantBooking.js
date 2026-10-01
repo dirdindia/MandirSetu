@@ -8,7 +8,7 @@ const restaurantBookingSchema = new mongoose.Schema({
   },
   restaurant: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'restaurant',
+    ref: 'Restaurant',
     required: true
   },
   mandir: {
@@ -29,6 +29,12 @@ const restaurantBookingSchema = new mongoose.Schema({
   dishsRequired: { type: Number, required: true, min: 1 },
   dishType: { type: String, trim: true },
   specialRequests: { type: String, trim: true },
+  selectedDishes: [{
+    dishId: { type: mongoose.Schema.Types.ObjectId, ref: 'Dish' },
+    name: String,
+    quantity: Number,
+    price: Number
+  }],
 
   // Counter Proposal (Alternate Details by Staff)
   proposedCheckInDate: { type: Date },

@@ -169,18 +169,16 @@ export default function HotelRequests() {
                         <Eye size={14} /> View
                       </button>
                       
-                      {req.status === 'Pending Request' && (
+                      {(req.status === 'Pending Request' || req.status === 'Quote Sent') && (
                         <>
                           <button
                             onClick={() => {
                               setSelectedRequest(req);
-                              setQuoteData({ quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
+                              setQuoteData({ quotedTotalAmount: req.quotedTotalAmount || '', advanceRequired: req.advanceRequired || '', staffMessage: req.staffMessage || '' });
                               setIsQuoteModalOpen(true);
                             }}
                             className="px-3 py-1.5 text-xs font-bold bg-maroon text-white rounded-lg hover:bg-maroon-darker transition-colors"
-                          >
-                            Send Quote
-                          </button>
+                          >{req.status === 'Quote Sent' ? 'Update Quote' : 'Send Quote'}</button>
                           <button
                             onClick={() => {
                               setSelectedRequest(req);
@@ -255,7 +253,7 @@ export default function HotelRequests() {
               </div>
               <div className="flex gap-3 pt-4">
                 <button type="button" onClick={() => setIsQuoteModalOpen(false)} className="flex-1 px-4 py-2 rounded-xl font-bold text-maroon border border-maroon hover:bg-maroon/5 transition-colors">Cancel</button>
-                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">Send Quote</button>
+                <button type="submit" className="flex-1 px-4 py-2 rounded-xl font-bold bg-maroon text-white hover:bg-maroon-darker transition-colors shadow-md">{req.status === 'Quote Sent' ? 'Update Quote' : 'Send Quote'}</button>
               </div>
             </form>
           </div>

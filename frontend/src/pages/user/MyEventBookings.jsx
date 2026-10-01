@@ -12,19 +12,17 @@ export default function MyEventBookings() {
   useEffect(() => {
     const fetchBookings = async () => {
       try {
-        const token = localStorage.getItem('auth-token');
+        const token = localStorage.getItem('token');
         if (!token) {
           navigate('/signin');
           return;
         }
-        const res = await api.get('/events/my-bookings', {
-          headers: { 'auth-token': token }
-        });
+        const res = await api.get('/events/my-bookings');
         setBookings(res.data);
       } catch (err) {
         console.error('Failed to fetch event bookings', err);
         if (err.response?.status === 401 || err.response?.status === 403) {
-          localStorage.removeItem('auth-token');
+          localStorage.removeItem('token');
           navigate('/signin');
         }
       } finally {
@@ -37,7 +35,7 @@ export default function MyEventBookings() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-24 flex justify-center items-center bg-premium">
+      <div className="py-12 flex justify-center items-center">
         <motion.div 
           animate={{ rotate: 360 }}
           transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
@@ -48,13 +46,8 @@ export default function MyEventBookings() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="font-sans">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#5a1617] mb-2">My Event Bookings</h1>
-          <p className="text-[#5a1617]/70">View and manage your spiritual event passes and katha bookings.</p>
-        </div>
-
         {bookings.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-[#dfba6b]/20">
             <div className="w-20 h-20 bg-[#fcf7ed] rounded-full flex items-center justify-center mx-auto mb-4 text-[#c09642]">

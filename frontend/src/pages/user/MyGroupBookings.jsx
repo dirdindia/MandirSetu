@@ -84,7 +84,7 @@ export default function MyGroupBookings() {
   return (
     <div className="min-h-screen bg-slate-50 pt-28 pb-20 px-4">
       <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl font-serif text-maroon mb-8">My Group Yatra Bookings</h1>
+        
         
         {bookings.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center shadow-sm">

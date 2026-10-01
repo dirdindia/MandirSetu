@@ -30,7 +30,7 @@ export const getAvailability = async (req, res, next) => {
     const checkOut = new Date(checkOutDate);
 
     // Get all dishs for the restaurant
-    const dish = (await import('../../models/directories/dish.js')).default;
+    const dish = (await import('../../models/directories/Dish.js')).default;
     const dishs = await dish.find({ restaurant: restaurantId, isAvailable: true });
 
     // Get overlapping bookings
@@ -85,7 +85,7 @@ export const getAvailability = async (req, res, next) => {
 
 export const createRequest = async (req, res, next) => {
   try {
-    const { restaurantId, checkInDate, checkOutDate, guests, dishsRequired, dishType, specialRequests } = req.body;
+    const { restaurantId, checkInDate, checkOutDate, guests, dishsRequired, dishType, specialRequests, selectedDishes } = req.body;
     
     const restaurant = await Restaurant.findById(restaurantId);
     if (!restaurant) {
@@ -102,7 +102,8 @@ export const createRequest = async (req, res, next) => {
       guests,
       dishsRequired,
       dishType,
-      specialRequests
+      specialRequests,
+      selectedDishes
     });
 
     res.status(201).json({

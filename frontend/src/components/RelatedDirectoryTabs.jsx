@@ -14,7 +14,7 @@ export default function RelatedDirectoryTabs({ mandirId, dhamId }) {
   const limit = 10;
 
   const tabs = [
-    { id: 'hotels', label: 'Ashram / Hotel', icon: <Hotel size={18} /> },
+    { id: 'hotels', label: 'Hotels', icon: <Hotel size={18} /> },
     { id: 'restaurants', label: 'Kitchen / Restaurant', icon: <Coffee size={18} /> },
     { id: 'shops', label: 'Local Ecommerce', icon: <Users size={18} /> },
     { id: 'prasadam', label: 'Prasadam', icon: <Store size={18} /> },

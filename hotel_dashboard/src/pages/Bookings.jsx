@@ -181,18 +181,16 @@ export default function Bookings() {
                         <Eye size={14} /> View
                       </button>
 
-                      {booking.status === 'Pending Request' && (
+                      {(booking.status === 'Pending Request' || booking.status === 'Quote Sent') && (
                         <>
                           <button
                             onClick={() => {
                               setSelectedBooking(booking);
-                              setQuoteData({ quotedTotalAmount: '', advanceRequired: '', staffMessage: '' });
+                              setQuoteData({ quotedTotalAmount: booking.quotedTotalAmount || '', advanceRequired: booking.advanceRequired || '', staffMessage: booking.staffMessage || '' });
                               setIsQuoteModalOpen(true);
                             }}
                         className="px-3 py-1.5 text-xs font-bold bg-maroon text-white rounded-lg hover:bg-maroon-darker transition-colors"
-                      >
-                        Send Quote
-                      </button>
+                      >{booking.status === 'Quote Sent' ? 'Update Quote' : 'Send Quote'}</button>
                       <button
                         onClick={() => {
                           setSelectedBooking(booking);

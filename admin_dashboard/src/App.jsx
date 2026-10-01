@@ -19,6 +19,7 @@ import StaffList from './pages/directories/StaffList';
 import SevadarRequests from './pages/directories/SevadarRequests';
 import GroupBookings from './pages/GroupBookings';
 import HotelRequests from './pages/bookings/HotelRequests';
+import RestaurantRequests from './pages/bookings/RestaurantRequests';
 import EventBookings from './pages/bookings/EventBookings';
 import EntityDetailsLayout from './pages/directories/entityDetails/EntityDetailsLayout';
 import EntityOverview from './pages/directories/entityDetails/EntityOverview';
@@ -57,6 +58,7 @@ function App() {
           {/* Booking & Management */}
           <Route path="/bookings/events" element={<EventBookings />} />
           <Route path="/bookings/hotels" element={<HotelRequests />} />
+          <Route path="/bookings/restaurants" element={<RestaurantRequests />} />
           <Route path="/group-bookings" element={<GroupBookings />} />
           <Route path="settings" element={<div className="p-8">Settings Page Coming Soon</div>} />
           <Route path="/edit-mandir/:id" element={<EditMandir />} />

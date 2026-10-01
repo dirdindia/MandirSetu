@@ -162,8 +162,8 @@ export default function DishesList() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {dishes.map((dish) => (
-            <div key={dish._id} className="bg-white rounded-2xl overflow-hidden border border-gold/20 shadow-lg hover:shadow-xl transition-all group">
-              <div className="p-5">
+            <div key={dish._id} className="bg-white rounded-2xl overflow-hidden border border-gold/20 shadow-lg hover:shadow-xl transition-all group flex flex-col">
+              <div className="p-5 flex flex-col flex-1">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-xl font-bold text-maroon-darker">{dish.name}</h3>
@@ -176,7 +176,7 @@ export default function DishesList() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-maroon">?{dish.price}</p>
+                    <p className="text-2xl font-bold text-maroon">₹{dish.price}</p>
                   </div>
                 </div>
                 
@@ -254,7 +254,7 @@ export default function DishesList() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-maroon-darker mb-2">Price (?) *</label>
+                  <label className="block text-sm font-bold text-maroon-darker mb-2">Price (₹) *</label>
                   <input 
                     type="number" name="price" required min="0"
                     value={formData.price} onChange={handleChange}

@@ -71,6 +71,7 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
       subItems: [
         { name: 'Event Bookings', path: '/bookings/events', icon: <Ticket size={16} /> },
         { name: 'Hotel Bookings', path: '/bookings/hotels', icon: <Building size={16} /> },
+        { name: 'Restaurant Bookings', path: '/bookings/restaurants', icon: <Coffee size={16} /> },
         { name: 'Group Bookings', path: '/group-bookings', icon: <Users size={16} /> },
       ]
     },

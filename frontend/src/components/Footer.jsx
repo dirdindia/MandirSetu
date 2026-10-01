@@ -59,7 +59,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3">
               <li className="text-sm text-[#fdfbf7]/80 hover:text-gold transition-colors cursor-pointer">Pujari (Priest) Bookings</li>
-              <li className="text-sm text-[#fdfbf7]/80 hover:text-gold transition-colors cursor-pointer">Ashrams & Dharamshalas</li>
+              <li className="text-sm text-[#fdfbf7]/80 hover:text-gold transition-colors cursor-pointer">Hotels & Dharamshalas</li>
               <li className="text-sm text-[#fdfbf7]/80 hover:text-gold transition-colors cursor-pointer">Local Cab Operators</li>
               <li className="text-sm text-[#fdfbf7]/80 hover:text-gold transition-colors cursor-pointer">Authentic Prasad Courier</li>
             </ul>

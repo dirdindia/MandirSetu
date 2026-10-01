@@ -121,7 +121,7 @@ export default function GroupBooking() {
   };
 
   const servicesList = [
-    { id: 'Hotel/Ashram', label: 'Accommodation (Hotels & Ashrams)', icon: '🏨' },
+    { id: 'Hotel', label: 'Accommodation (Hotels)', icon: '🏨' },
     { id: 'Food/Bhandara', label: 'Food & Bhandara Management', icon: '🍲' },
     { id: 'Local Transport', label: 'Local Transport & Buses', icon: '🚌' },
     { id: 'Pandit/Puja', label: 'Dedicated Pandit & Puja Services', icon: '🪔' },
