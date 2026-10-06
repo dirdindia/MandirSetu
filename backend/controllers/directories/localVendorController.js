@@ -2,6 +2,8 @@ import LocalVendor from '../../models/directories/LocalVendor.js';
 import Staff from '../../models/users/Staff.js';
 import User from '../../models/users/User.js';
 import { localVendorValidationSchema } from '../../validation/directoryValidation.js';
+import bcrypt from 'bcryptjs';
+import { sendEmail } from '../../utils/emailService.js';
 
 export const createLocalVendor = async (req, res) => {
   try {
@@ -28,6 +30,95 @@ export const createLocalVendor = async (req, res) => {
           }
         }
       }
+    }
+
+    let ownerId = null;
+    if (req.body.contact && req.body.contact.email) {
+      const existingUser = await User.findOne({ 
+        $or: [
+          { email: req.body.contact.email.toLowerCase() },
+          { phone: req.body.contact.phone }
+        ]
+      });
+      if (existingUser) {
+        ownerId = existingUser._id;
+        if (existingUser.role === 'user' || existingUser.role === 'vendor_partner') {
+          existingUser.role = 'vendor_partner';
+          
+          const rawPassword = 'Vendor@' + Math.floor(1000 + Math.random() * 9000);
+          const hashedPassword = await bcrypt.hash(rawPassword, 10);
+          existingUser.password = hashedPassword;
+          await existingUser.save();
+          
+          console.log(`[VENDOR_PARTNER_UPDATED] Email: ${existingUser.email}, Password: ${rawPassword}`);
+          const emailContent = `
+            <div style="font-family: Arial, sans-serif; max-w: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+              <div style="background-color: #791916; padding: 20px; text-align: center;">
+                <h1 style="color: #ffffff; margin: 0; font-family: 'Georgia', serif;">Mandir Setu</h1>
+              </div>
+              <div style="padding: 30px; background-color: #ffffff;">
+                <h2 style="color: #333333; margin-top: 0;">Welcome to Mandir Setu, ${existingUser.name || 'Partner'}!</h2>
+                <p style="color: #555555; line-height: 1.6;">Your shop <strong>${req.body.shopName}</strong> has been successfully onboarded to the Mandir Setu platform.</p>
+                
+                <div style="background-color: #f9f9f9; padding: 15px; border-radius: 6px; margin: 25px 0;">
+                  <h3 style="margin-top: 0; color: #333333;">Your Vendor Partner Dashboard Credentials:</h3>
+                  <p style="margin: 5px 0; color: #555555;"><strong>Login URL:</strong> <a href="http://localhost:5177" style="color: #791916;">Vendor Dashboard</a></p>
+                  <p style="margin: 5px 0; color: #555555;"><strong>Email ID (Username):</strong> ${existingUser.email || req.body.contact.email}</p>
+                  <p style="margin: 5px 0; color: #555555;"><strong>Password:</strong> ${rawPassword}</p>
+                </div>
+                
+                <p style="color: #555555; line-height: 1.6;">You can now login to manage your shop profile, add products, and manage ecommerce orders.</p>
+                <p style="color: #555555; line-height: 1.6; margin-bottom: 0;">With devotion,<br/><strong>The Mandir Setu Team</strong></p>
+              </div>
+            </div>
+          `;
+          sendEmail(existingUser.email || req.body.contact.email, 'Welcome to Mandir Setu - Vendor Partner Account Created', emailContent);
+        }
+      } else {
+        const rawPassword = 'Vendor@' + Math.floor(1000 + Math.random() * 9000);
+        const hashedPassword = await bcrypt.hash(rawPassword, 10);
+        
+        const newUser = new User({
+          email: req.body.contact.email.toLowerCase(),
+          phone: req.body.contact.phone,
+          name: req.body.ownerName || req.body.shopName,
+          password: hashedPassword,
+          role: 'vendor_partner'
+        });
+        await newUser.save();
+        ownerId = newUser._id;
+        
+        console.log(`[VENDOR_PARTNER_CREATED] Email: ${newUser.email}, Password: ${rawPassword}`);
+        
+        const emailContent = `
+          <div style="font-family: Arial, sans-serif; max-w: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+            <div style="background-color: #791916; padding: 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-family: 'Georgia', serif;">Mandir Setu</h1>
+            </div>
+            <div style="padding: 30px; background-color: #ffffff;">
+              <h2 style="color: #333333; margin-top: 0;">Welcome to Mandir Setu, ${newUser.name}!</h2>
+              <p style="color: #555555; line-height: 1.6;">Your shop <strong>${req.body.shopName}</strong> has been successfully onboarded to the Mandir Setu platform.</p>
+              
+              <div style="background-color: #f9f9f9; padding: 15px; border-radius: 6px; margin: 25px 0;">
+                <h3 style="margin-top: 0; color: #333333;">Your Vendor Partner Dashboard Credentials:</h3>
+                <p style="margin: 5px 0; color: #555555;"><strong>Login URL:</strong> <a href="http://localhost:5177" style="color: #791916;">Vendor Dashboard</a></p>
+                <p style="margin: 5px 0; color: #555555;"><strong>Email ID (Username):</strong> ${newUser.email}</p>
+                <p style="margin: 5px 0; color: #555555;"><strong>Password:</strong> ${rawPassword}</p>
+              </div>
+              
+              <p style="color: #555555; line-height: 1.6;">You can now login to manage your shop profile, add products, and manage ecommerce orders.</p>
+              
+              <p style="color: #555555; line-height: 1.6; margin-bottom: 0;">With devotion,<br/><strong>The Mandir Setu Team</strong></p>
+            </div>
+          </div>
+        `;
+        
+        sendEmail(newUser.email, 'Welcome to Mandir Setu - Vendor Partner Account Created', emailContent);
+      }
+    }
+
+    if (ownerId) {
+      req.body.owner = ownerId;
     }
 
     const vendor = new LocalVendor(req.body);

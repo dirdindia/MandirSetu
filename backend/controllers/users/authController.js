@@ -20,8 +20,8 @@ export const login = async (req, res) => {
     const validPass = await bcrypt.compare(req.body.password, user.password);
     if (!validPass) return res.status(400).json({ message: 'Invalid email/phone or password' });
 
-    // Ensure user is admin, staff, hotel_partner, or restaurant_partner
-    if (user.role !== 'admin' && user.role !== 'staff' && user.role !== 'hotel_partner' && user.role !== 'restaurant_partner') {
+    // Ensure user is admin, staff, hotel_partner, restaurant_partner, or vendor_partner
+    if (user.role !== 'admin' && user.role !== 'staff' && user.role !== 'hotel_partner' && user.role !== 'restaurant_partner' && user.role !== 'vendor_partner') {
       return res.status(403).json({ message: 'Access denied. You are not authorized.' });
     }
 

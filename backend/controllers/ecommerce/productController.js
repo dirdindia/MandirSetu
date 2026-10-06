@@ -97,6 +97,9 @@ export const getProducts = async (req, res) => {
 
     const products = await Product.find(query)
       .populate('category', 'name')
+      .populate('mandir_id', 'name')
+      .populate('dham_id', 'name')
+      .populate('vendor_id', 'shopName')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(Number(limit));

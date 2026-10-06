@@ -30,7 +30,11 @@ export const getCategories = async (req, res) => {
       }
     }
 
-    const categories = await Category.find(query).sort({ createdAt: -1 });
+    const categories = await Category.find(query)
+      .populate('mandir_id', 'name')
+      .populate('dham_id', 'name')
+      .populate('vendor_id', 'shopName')
+      .sort({ createdAt: -1 });
     res.status(200).json(categories);
   } catch (error) {
     res.status(500).json({ message: error.message });

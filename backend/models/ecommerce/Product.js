@@ -38,6 +38,10 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  vendor_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LocalVendor'
+  },
   mandir_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Mandir'

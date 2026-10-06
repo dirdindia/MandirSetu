@@ -13,6 +13,7 @@ const localVendorSchema = new mongoose.Schema({
   dham: { type: mongoose.Schema.Types.ObjectId, ref: 'Dham' },
   onboardedByStaff: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff' },
   onboardedByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   location: {
     address: { type: String, required: true },
     city: { type: String, required: true },

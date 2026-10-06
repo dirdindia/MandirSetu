@@ -199,6 +199,7 @@ export default function Orders() {
             <thead className="text-xs text-maroon-darker/60  bg-premium  uppercase border-b border-gold/20 ">
               <tr>
                 <th className="px-6 py-4 font-medium">Order ID / Date</th>
+                <th className="px-6 py-4 font-medium">Location & Vendor</th>
                 <th className="px-6 py-4 font-medium">Customer</th>
                 <th className="px-6 py-4 font-medium">Items</th>
                 <th className="px-6 py-4 font-medium">Total Amount</th>
@@ -209,7 +210,7 @@ export default function Orders() {
             <tbody className="divide-y divide-slate-200 ">
               {isLoading ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-maroon-darker/60">
+                  <td colSpan="7" className="px-6 py-12 text-center text-maroon-darker/60">
                     <Loader2 size={24} className="animate-spin mx-auto text-maroon mb-2" />
                     Loading orders...
                   </td>
@@ -225,6 +226,10 @@ export default function Orders() {
                         <div className="text-xs text-maroon-darker/60  mt-1">
                           {new Date(order.createdAt).toLocaleDateString()}
                         </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-bold text-maroon-darker">{order.items[0]?.mandir_id?.name || order.items[0]?.dham_id?.name || 'Global'}</div>
+                        <div className="text-xs text-maroon-darker/60 font-medium mt-1 uppercase tracking-wider">{order.items[0]?.vendor_id?.shopName || 'Admin/Staff'}</div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
@@ -284,7 +289,7 @@ export default function Orders() {
                     {/* Expanded Content */}
                     {expandedOrderId === order._id && (
                       <tr className="bg-premium/50  border-b-0">
-                        <td colSpan="6" className="px-6 py-4 border-t border-gold/20 ">
+                        <td colSpan="7" className="px-6 py-4 border-t border-gold/20 ">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                               <h4 className="font-semibold text-maroon-darker  mb-3 text-xs uppercase tracking-wider text-maroon-darker/60">Order Items</h4>
@@ -297,7 +302,8 @@ export default function Orders() {
                                       </div>
                                       <div>
                                         <p className="text-sm font-medium text-maroon-darker ">{item.name}</p>
-                                        <p className="text-xs text-maroon-darker/60">Qty: {item.quantity} × ₹{item.price}</p>
+                                        <p className="text-xs text-maroon-darker/60 mt-0.5">By: {item.vendor_id?.shopName || 'Admin/Staff'}</p>
+                                        <p className="text-xs text-maroon-darker/60 mt-0.5">Qty: {item.quantity} × ₹{item.price}</p>
                                       </div>
                                     </div>
                                     <div className="font-semibold text-maroon-darker  text-sm">
@@ -332,7 +338,7 @@ export default function Orders() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-maroon-darker/60 ">
+                  <td colSpan="7" className="px-6 py-12 text-center text-maroon-darker/60 ">
                     No orders found.
                   </td>
                 </tr>

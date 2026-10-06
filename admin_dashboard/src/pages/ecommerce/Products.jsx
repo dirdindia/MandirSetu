@@ -313,6 +313,7 @@ export default function Products() {
             <thead className="text-xs text-maroon-darker/60  bg-premium  uppercase border-b border-gold/20 ">
               <tr>
                 <th className="px-6 py-4 font-medium">Product</th>
+                <th className="px-6 py-4 font-medium">Location & Vendor</th>
                 <th className="px-6 py-4 font-medium">Category</th>
                 <th className="px-6 py-4 font-medium">Price</th>
                 <th className="px-6 py-4 font-medium">Stock</th>
@@ -323,7 +324,7 @@ export default function Products() {
             <tbody className="divide-y divide-slate-200 ">
               {isLoading ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-maroon-darker/60">
+                  <td colSpan="7" className="px-6 py-12 text-center text-maroon-darker/60">
                     <Loader2 size={24} className="animate-spin mx-auto text-maroon mb-2" />
                     Loading products...
                   </td>
@@ -347,6 +348,10 @@ export default function Products() {
                           )}
                         </div>
                       </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-bold text-maroon-darker">{product.mandir_id?.name || product.dham_id?.name || 'Global'}</div>
+                      <div className="text-xs text-maroon-darker/60 font-medium mt-1 uppercase tracking-wider">{product.vendor_id?.shopName || 'Admin/Staff'}</div>
                     </td>
                     <td className="px-6 py-4 text-maroon-darker/70 ">
                       {product.category?.name || 'Uncategorized'}
@@ -396,7 +401,7 @@ export default function Products() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-maroon-darker/60 ">
+                  <td colSpan="7" className="px-6 py-12 text-center text-maroon-darker/60 ">
                     No products found. Click "Add Product" to create one.
                   </td>
                 </tr>

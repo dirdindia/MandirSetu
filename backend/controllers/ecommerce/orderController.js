@@ -50,6 +50,9 @@ export const getAllOrders = async (req, res) => {
     const totalItems = await Order.countDocuments(query);
     const orders = await Order.find(query)
       .populate('items.product_id')
+      .populate('items.mandir_id', 'name')
+      .populate('items.dham_id', 'name')
+      .populate('items.vendor_id', 'shopName')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);

@@ -24,6 +24,10 @@ const orderSchema = new mongoose.Schema({
     name: { type: String, required: true },
     quantity: { type: Number, required: true },
     price: { type: Number, required: true },
+    vendor_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'LocalVendor'
+    },
     mandir_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Mandir'

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/axiosInstance';
-import { Store, MapPin, Search, Phone, ExternalLink, Eye, Trash2, Pencil } from 'lucide-react';
+import { Store, MapPin, Search, Phone, ExternalLink, Eye, Trash2, Pencil, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 export default function LocalVendorList() {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
   const fetchVendors = async () => {
@@ -76,12 +77,19 @@ export default function LocalVendorList() {
         <div class="space-y-6 px-2">
           <div class="grid grid-cols-2 gap-4 bg-premium p-4 rounded-2xl border border-gold/20">
             <div>
-              <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-1">Owner</p>
-              <p class="text-maroon-darker font-bold text-lg">${vendor.ownerName || 'N/A'}</p>
+              <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-1">Associated With</p>
+              <p class="text-maroon-darker font-bold text-sm flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-maroon"><path d="M12 2v20"></path><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                ${vendor.mandir?.name || vendor.dham?.name || 'Global'}
+              </p>
             </div>
             <div>
               <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-1">Category</p>
               <p class="text-maroon-darker font-bold text-sm">${vendor.category || 'N/A'}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-1">Owner Name</p>
+              <p class="text-maroon-darker font-bold text-sm">${vendor.ownerName || 'N/A'}</p>
             </div>
           </div>
 
@@ -94,10 +102,10 @@ export default function LocalVendorList() {
           ${vendor.contact?.phone ? `
           <div>
             <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-2 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-maroon"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
               Contact
             </p>
-            <a href="tel:${vendor.contact.phone}" class="inline-flex items-center gap-2 bg-maroon/5 text-maroon px-4 py-2 rounded-xl font-bold border border-maroon/10 hover:bg-maroon/10 transition-colors">
+            <a href="tel:${vendor.contact.phone}" class="inline-flex items-center gap-2 bg-maroon/5 text-maroon px-4 py-2 rounded-xl font-bold border border-maroon/10 hover:bg-maroon/10 transition-colors text-sm">
               ${vendor.contact.phone}
             </a>
           </div>` : ''}
@@ -105,10 +113,22 @@ export default function LocalVendorList() {
           ${vendor.location?.address ? `
           <div>
             <p class="text-xs text-maroon-darker/60 uppercase font-bold tracking-wider mb-2 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-maroon"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               Full Address
             </p>
-            <p class="text-maroon-darker/80 text-sm">${vendor.location.address}, ${vendor.location.city}, ${vendor.location.state} - ${vendor.location.pincode}</p>
+            <p class="text-maroon-darker/80 text-sm mb-3">${vendor.location.address}, ${vendor.location.city}, ${vendor.location.state} - ${vendor.location.pincode}</p>
+            ${vendor.location?.coordinates?.latitude && vendor.location?.coordinates?.longitude ? `
+            <div class="flex items-center justify-between bg-gold/10 p-3 rounded-xl border border-gold/20">
+              <div class="text-xs text-maroon-darker/70">
+                <span class="font-semibold block mb-0.5">Coordinates</span>
+                ${vendor.location.coordinates.latitude.toFixed(4)}, ${vendor.location.coordinates.longitude.toFixed(4)}
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&query=${vendor.location.coordinates.latitude},${vendor.location.coordinates.longitude}" target="_blank" class="text-xs font-bold text-white bg-maroon hover:bg-maroon-darker transition-colors px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
+                View Map
+              </a>
+            </div>
+            ` : ''}
           </div>` : ''}
         </div>
       </div>
@@ -127,87 +147,122 @@ export default function LocalVendorList() {
     });
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-maroon"></div>
-      </div>
-    );
-  }
+  const filteredVendors = vendors.filter(vendor => 
+    vendor.shopName?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    vendor.ownerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    vendor.location?.city?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 lg:space-y-8 font-sans">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl lg:text-4xl font-serif font-black text-maroon mb-2 tracking-tight">Local Vendors</h1>
-          <p className="text-maroon-darker/60 font-medium text-sm lg:text-base">Manage local shops, prasad sellers, etc.</p>
+          <h1 className="text-3xl lg:text-4xl font-serif font-black text-maroon tracking-tight">Local Vendors</h1>
+          <p className="text-maroon-darker/60 mt-1">Manage local shops, prasad sellers, etc.</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {vendors.map((vendor) => (
-          <div key={vendor._id} onClick={() => showDetails(vendor)} className="group bg-white rounded-3xl overflow-hidden border border-gold/20 shadow-sm hover:shadow-xl hover:shadow-maroon/5 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col relative">
-            <div className="absolute top-3 right-3 z-10 flex gap-2">
-              <button 
-                onClick={(e) => handleEdit(vendor, e)}
-                className="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-blue-600 hover:bg-blue-50 transition-colors shadow-sm"
-              >
-                <Pencil size={14} />
-              </button>
-              <button 
-                onClick={(e) => handleDelete(vendor._id, e)}
-                className="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-red-500 hover:bg-red-50 transition-colors shadow-sm"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
+      <div className="bg-white p-4 rounded-2xl shadow-sm border border-gold/20 flex items-center justify-between">
+        <div className="relative w-full max-w-md">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search size={18} className="text-maroon-darker/40" />
+          </div>
+          <input
+            type="text"
+            placeholder="Search by shop name, owner or city..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gold/20 rounded-xl bg-premium text-maroon-darker focus:outline-none focus:ring-2 focus:ring-maroon transition-colors"
+          />
+        </div>
+      </div>
 
-            <div className="h-48 relative overflow-hidden bg-premium">
-              {vendor.profilePic ? (
-                <img src={vendor.profilePic} alt={vendor.shopName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      <div className="bg-white rounded-2xl shadow-sm border border-gold/20 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="text-xs text-maroon-darker/60 bg-premium uppercase border-b border-gold/20">
+              <tr>
+                <th className="px-6 py-4 font-medium">Shop / Category</th>
+                <th className="px-6 py-4 font-medium">Owner & Contact</th>
+                <th className="px-6 py-4 font-medium">Location</th>
+                <th className="px-6 py-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {loading ? (
+                <tr>
+                  <td colSpan="4" className="px-6 py-12 text-center text-maroon-darker/60">
+                    <Loader2 size={24} className="animate-spin mx-auto text-maroon mb-2" />
+                    Loading vendors...
+                  </td>
+                </tr>
+              ) : filteredVendors.length > 0 ? (
+                filteredVendors.map((vendor) => (
+                  <tr key={vendor._id} onClick={() => showDetails(vendor)} className="hover:bg-premium transition-colors cursor-pointer">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-4">
+                        {vendor.profilePic ? (
+                          <img src={vendor.profilePic} alt={vendor.shopName} className="w-12 h-12 rounded-lg object-cover border border-gold/20" />
+                        ) : (
+                          <div className="w-12 h-12 rounded-lg bg-gold/10 flex items-center justify-center text-maroon-darker/40 border border-gold/20">
+                            <Store size={20} />
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-bold text-maroon-darker text-base">{vendor.shopName}</p>
+                          <p className="text-xs text-maroon-darker/60 font-medium uppercase tracking-wider mt-0.5">{vendor.category || 'N/A'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="font-medium text-maroon-darker">{vendor.ownerName}</p>
+                      <div className="flex items-center gap-1 text-xs text-maroon-darker/60 mt-1">
+                        <Phone size={12} /> {vendor.contact?.phone || 'N/A'}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="font-medium text-maroon-darker">{vendor.location?.city}, {vendor.location?.state}</span>
+                        <span className="text-xs text-maroon-darker/60 line-clamp-1 max-w-[200px] mt-0.5" title={vendor.location?.address}>
+                          {vendor.location?.address}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-3">
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); showDetails(vendor); }}
+                          className="text-maroon-darker/60 hover:text-maroon transition-colors" title="View"
+                        >
+                          <Eye size={18} />
+                        </button>
+                        <button 
+                          onClick={(e) => handleEdit(vendor, e)}
+                          className="text-maroon-darker/60 hover:text-blue-600 transition-colors" title="Edit"
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button 
+                          onClick={(e) => handleDelete(vendor._id, e)}
+                          className="text-maroon-darker/60 hover:text-rose-600 transition-colors" title="Delete"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-maroon/20 group-hover:scale-105 transition-transform duration-500">
-                  <Store size={48} />
-                </div>
+                <tr>
+                  <td colSpan="4" className="px-6 py-12 text-center text-maroon-darker/60">
+                    No vendors found.
+                  </td>
+                </tr>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-              <div className="absolute bottom-3 left-3 flex flex-col">
-                <span className="text-white font-bold text-lg leading-tight drop-shadow-md">{vendor.shopName}</span>
-                <span className="text-gold text-xs font-semibold drop-shadow">{vendor.category}</span>
-              </div>
-            </div>
-
-            <div className="p-5 flex flex-col flex-1 gap-4">
-              <div className="flex items-start gap-2 text-sm text-maroon-darker/70">
-                <MapPin size={16} className="text-maroon shrink-0 mt-0.5" />
-                <span className="line-clamp-2 leading-tight">{vendor.location?.address}, {vendor.location?.city}</span>
-              </div>
-              
-              <div className="flex items-center gap-2 text-sm text-maroon-darker/70">
-                <Phone size={16} className="text-maroon shrink-0" />
-                <span className="font-medium">{vendor.contact?.phone}</span>
-              </div>
-            </div>
-            
-            <div className="border-t border-gold/10 px-5 py-3 bg-premium/30 flex justify-between items-center">
-              <span className="text-xs font-bold text-maroon-darker/50 uppercase tracking-wider">Owner: {vendor.ownerName}</span>
-              <span className="text-maroon group-hover:translate-x-1 transition-transform">
-                <ExternalLink size={16} />
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {vendors.length === 0 && (
-        <div className="bg-white rounded-3xl border border-gold/20 p-12 text-center shadow-sm">
-          <div className="w-20 h-20 mx-auto bg-premium rounded-full flex items-center justify-center text-maroon/30 mb-4">
-            <Store size={32} />
-          </div>
-          <h3 className="text-xl font-bold text-maroon-darker mb-2">No Local Vendors Found</h3>
-          <p className="text-maroon-darker/60 max-w-md mx-auto">It seems no local vendors have been onboarded yet. Click the Onboard button to add one.</p>
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
 }

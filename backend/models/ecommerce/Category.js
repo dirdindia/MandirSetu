@@ -25,6 +25,10 @@ const categorySchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Dham'
   },
+  vendor_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LocalVendor'
+  },
   onboardedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Staff',

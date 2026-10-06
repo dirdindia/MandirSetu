@@ -296,6 +296,7 @@ export default function Categories() {
               <tr>
                 <th className="px-6 py-4 font-medium">Image</th>
                 <th className="px-6 py-4 font-medium">Category Name</th>
+                <th className="px-6 py-4 font-medium">Location & Vendor</th>
                 <th className="px-6 py-4 font-medium">Description</th>
                 <th className="px-6 py-4 font-medium text-center">Visibility</th>
                 <th className="px-6 py-4 font-medium text-right">Actions</th>
@@ -304,7 +305,7 @@ export default function Categories() {
             <tbody className="divide-y divide-slate-200 ">
               {isLoading ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-maroon-darker/60">
+                  <td colSpan="6" className="px-6 py-12 text-center text-maroon-darker/60">
                     <Loader2 size={24} className="animate-spin mx-auto text-maroon mb-2" />
                     Loading categories...
                   </td>
@@ -322,6 +323,10 @@ export default function Categories() {
                       )}
                     </td>
                     <td className="px-6 py-4 font-medium text-maroon-darker ">{category.name}</td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-bold text-maroon-darker">{category.mandir_id?.name || category.dham_id?.name || 'Global'}</div>
+                      <div className="text-xs text-maroon-darker/60 font-medium mt-1 uppercase tracking-wider">{category.vendor_id?.shopName || 'Admin/Staff'}</div>
+                    </td>
                     <td className="px-6 py-4 text-maroon-darker/70  truncate max-w-xs">{category.description || '-'}</td>
                     <td className="px-6 py-4 text-center">
                       <button

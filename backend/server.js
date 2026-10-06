@@ -32,6 +32,7 @@ import hotelBookingRoutes from './routes/directories/hotelBookingRoutes.js';
 import restaurantBookingRoutes from './routes/directories/restaurantBookingRoutes.js';
 import hotelPartnerRoutes from './routes/partner/hotelPartnerRoutes.js';
 import restaurantPartnerRoutes from './routes/partner/restaurantPartnerRoutes.js';
+import vendorPartnerRoutes from './routes/partner/vendorPartnerRoutes.js';
 import User from './models/users/User.js';
 
 // Handle Uncaught Exceptions
@@ -135,6 +136,7 @@ app.use('/api/hotel-bookings', hotelBookingRoutes);
 app.use('/api/restaurant-bookings', restaurantBookingRoutes);
 app.use('/api/partner/hotel', hotelPartnerRoutes);
 app.use('/api/partner/restaurant', restaurantPartnerRoutes);
+app.use('/api/partner/vendor', vendorPartnerRoutes);
 app.use('/api/events', eventRoutes);
 
 // Basic Health Check Route
