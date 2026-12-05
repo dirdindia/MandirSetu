@@ -7,6 +7,37 @@ import {
 } from 'lucide-react';
 import OpenLocationCode from 'open-location-code';
 
+const createInitialFormData = () => ({
+  name: '',
+  establishedYear: '',
+  mainDeity: '',
+  description: '',
+  address: '',
+  city: '',
+  state: '',
+  pincode: '',
+  latitude: '',
+  longitude: '',
+  phone: '',
+  email: '',
+  website: '',
+  profilePic: '',
+  gallery: [],
+  category: '',
+  affiliationType: 'individual',
+  dham: '',
+  schedule: { openTime: '', closeTime: '' },
+  howToReach: { bus: '', train: '', air: '' },
+  bestTimeToVisit: [],
+  placesToVisitNear: [],
+  majorFestivals: [],
+  aartiTimings: [],
+  visitorInformation: [],
+  darshanTimings: [],
+  mandirSetuTip: '',
+  religiousImportance: ''
+});
+
 export default function OnboardMandir() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -27,36 +58,7 @@ export default function OnboardMandir() {
     fetchDhams();
   }, []);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    establishedYear: '',
-    mainDeity: '',
-    description: '',
-    address: '',
-    city: '',
-    state: '',
-    pincode: '',
-    latitude: '',
-    longitude: '',
-    phone: '',
-    email: '',
-    website: '',
-    profilePic: '',
-    gallery: [],
-    category: '',
-    affiliationType: 'individual',
-    dham: '',
-    schedule: { openTime: '', closeTime: '' },
-    howToReach: { bus: '', train: '', air: '' },
-    bestTimeToVisit: [],
-    placesToVisitNear: [],
-    majorFestivals: [],
-    aartiTimings: [],
-    visitorInformation: [],
-    darshanTimings: [],
-    mandirSetuTip: '',
-    religiousImportance: ''
-  });
+  const [formData, setFormData] = useState(createInitialFormData);
 
   const handleArrayChange = (field, index, value) => {
     const newArray = [...formData[field]];
@@ -299,13 +301,7 @@ export default function OnboardMandir() {
       });
       
       // Reset form
-      setFormData({
-        name: '', establishedYear: '', mainDeity: '', description: '',
-        address: '', city: '', state: '', pincode: '', latitude: '', longitude: '',
-        phone: '', email: '', website: '', profilePic: '', gallery: [],
-        category: '', affiliationType: 'individual', dham: '', schedule: { openTime: '', closeTime: '' }, howToReach: { bus: '', train: '', air: '' },
-        bestTimeToVisit: [], placesToVisitNear: [], majorFestivals: [], mandirSetuTip: '', religiousImportance: ''
-      });
+      setFormData(createInitialFormData());
       setStep(1);
     } catch (err) {
       Swal.fire({
