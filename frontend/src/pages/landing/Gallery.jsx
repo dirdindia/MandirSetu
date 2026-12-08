@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion';
+import PageHeroBanner from '../../components/PageHeroBanner';
+
 export default function Gallery() {
   const galleryItems = [
     {
@@ -44,47 +47,29 @@ export default function Gallery() {
     },
   ];
 
-  const gradient = 'from-maroon-darker/90 via-maroon/70 to-premium';
-
   return (
     <div className="bg-premium min-h-screen text-maroon-darker font-sans pb-20">
-      
-      {/* Hero Section */}
-      <section className="relative h-[60vh] min-h-[400px] flex flex-col justify-end items-center pt-16">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=2070"
-            alt="Gallery Hero Banner"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className={`absolute inset-0 z-10 bg-gradient-to-b ${gradient} pointer-events-none`}></div>
-        
-        {/* Hero Content */}
-        <div className="relative z-20 flex flex-col items-center text-center px-4 w-full max-w-5xl pb-16">
-          <h2 className="text-gold text-lg sm:text-xl font-serif tracking-widest mb-2">॥ दिव्य दर्शन ॥</h2>
-          <h1 className="text-5xl sm:text-7xl font-serif text-white mb-4 drop-shadow-xl uppercase tracking-wider">
-            Photo Gallery
-          </h1>
-          <p className="text-sm sm:text-lg text-premium max-w-2xl mx-auto leading-relaxed drop-shadow-md font-light italic">
-            Glimpses of temples, tourists, and holy rituals.
-          </p>
-        </div>
-      </section>
-
-      {/* Decorative Divider */}
-      <div className="mt-20 mb-10 flex justify-center text-gold">
-         <span className="text-2xl">▲</span>
-      </div>
+      <PageHeroBanner
+        imageSrc="https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&q=80&w=2070"
+        imageAlt="Gallery Hero Banner"
+        mantra="॥ दिव्य दर्शन ॥"
+        title="Photo Gallery"
+        subtitle="Glimpses of temples, tourists, and holy rituals."
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 mb-24">
         
         {/* Image Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-        {galleryItems.map((item) => (
-          <div
+        {galleryItems.map((item, idx) => (
+          <motion.div
             key={item.id}
-            className="group flex flex-col bg-white border border-gold/20 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-maroon/10 transition-all duration-500"
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.45, delay: (idx % 3) * 0.1 }}
+            whileHover={{ y: -8 }}
+            className="group flex flex-col bg-premium border border-gold/25 rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-maroon/10 hover:border-gold/50 transition-all duration-500"
           >
             {/* Clickable Image via <a> tag */}
             <a 
@@ -112,7 +97,7 @@ export default function Gallery() {
                 {item.description}
               </p>
             </div>
-          </div>
+          </motion.div>
         ))}
         </div>
       </div>

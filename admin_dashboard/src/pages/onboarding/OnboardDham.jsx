@@ -6,6 +6,7 @@ import {
   ChevronRight, ChevronLeft, Save, Map, UploadCloud, Loader2, Search, X
 } from 'lucide-react';
 import OpenLocationCode from 'open-location-code';
+import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
 
 export default function OnboardDham() {
   const [step, setStep] = useState(1);
@@ -372,10 +373,9 @@ export default function OnboardDham() {
                 <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Category *</label>
                 <select name="category" value={formData.category} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none">
                   <option value="">Select Category</option>
-                  <option value="vaishnava">Vaishnava</option>
-                  <option value="shiva">Shiva</option>
-                  <option value="shakti">Shakti</option>
-                  <option value="anya">Anya Devta</option>
+                  {MANDIR_CATEGORIES.map((cat) => (
+                    <option key={cat.value} value={cat.value}>{cat.label}</option>
+                  ))}
                 </select>
               </div>
               <div>
