@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { computePanchanga } from 'vedic-panchanga';
 import ApplySevadarModal from '../../components/ApplySevadarModal';
 import api from '../../api';
 
 export default function Home() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [isInitialLoading, setIsInitialLoading] = useState(() => !sessionStorage.getItem('ms_intro_seen'));
   const [selectedSect, setSelectedSect] = useState('all');
@@ -41,6 +42,7 @@ export default function Home() {
   // New state for right sidebar preview
   const [previewItem, setPreviewItem] = useState(null);
   const [flippedServiceIdx, setFlippedServiceIdx] = useState(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
   const heroImages = ['/hero/img2.jpg', '/hero/img4.jpg', '/hero/img5.jpg', '/hero/img6.jpg'];
   // Dark overlay transitioning into cream background
@@ -54,9 +56,9 @@ export default function Home() {
   const sects = [
     { id: 'all', label: 'All Paths', icon: '🕉️' },
     { id: 'vaishnava', label: 'Vaishnava', icon: '🦚' },
-    { id: 'shiva', label: 'Shiva', icon: '🔱' },
-    { id: 'shakti', label: 'Shakti', icon: '🌺' },
-    { id: 'jyotirling', label: 'Jyotirling', icon: '🛕' }
+    { id: 'shaktipith', label: 'Shaktipith', icon: '🌺' },
+    { id: 'jyotirling', label: 'Jyotirling', icon: '🔱' },
+    { id: 'other', label: 'Other Temple', icon: '🛕' }
   ];
 
   const statesList = ['All', 'Uttarakhand', 'Uttar Pradesh', 'Gujarat', 'Maharashtra', 'Madhya Pradesh', 'Tamil Nadu'];
@@ -81,7 +83,9 @@ export default function Home() {
     const fetchTemples = async () => {
       try {
         setLoadingTemples(true);
-        const url = selectedSect === 'all' ? '/mandirs?independent=true' : `/mandirs?sect=${selectedSect}&independent=true`;
+        const url = selectedSect === 'all'
+          ? '/mandirs?independent=true&limit=60'
+          : `/mandirs?sect=${selectedSect}&independent=true&limit=60`;
         const res = await api.get(url);
         const data = res.data;
         if (Array.isArray(data)) setTemples(data);
@@ -267,6 +271,51 @@ export default function Home() {
     'Dedicated On-Ground Dham Sevadars',
   ];
 
+  const [newAnnouncements, setNewAnnouncements] = useState([]);
+  const [helpline, setHelpline] = useState({
+    primaryPhone: '1800-309-8800',
+    secondaryPhone: '',
+    whatsappNumber: '',
+    email: 'support@mandirsetu.org',
+    availability: '5:00 AM – 10:00 PM IST',
+    note: 'On-ground Temple Sevadars ready to assist pilgrims.',
+  });
+
+  useEffect(() => {
+    const fetchSidebarExtras = async () => {
+      try {
+        const [annRes, settingsRes] = await Promise.allSettled([
+          api.get('/announcements?onlyNew=true'),
+          api.get('/settings'),
+        ]);
+
+        if (annRes.status === 'fulfilled') {
+          const items = (annRes.value.data?.data || []).map((item) => ({
+            id: item._id,
+            title: item.title,
+            category: item.category || 'General',
+            fullText: item.fullText,
+            date: item.createdAt
+              ? new Date(item.createdAt).toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : '',
+          }));
+          setNewAnnouncements(items);
+        }
+
+        if (settingsRes.status === 'fulfilled' && settingsRes.value.data?.data?.helpline) {
+          setHelpline((prev) => ({ ...prev, ...settingsRes.value.data.data.helpline }));
+        }
+      } catch (err) {
+        console.error('Failed to fetch sidebar extras', err);
+      }
+    };
+    fetchSidebarExtras();
+  }, []);
+
   const scrollToTemples = () => {
     templesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -297,6 +346,67 @@ export default function Home() {
 
     return matchesQuery && matchesState && matchesCity;
   });
+
+  const featuredTempleCategories = [
+    { id: 'jyotirling', label: 'Jyotirling', icon: '🔱' },
+    { id: 'shaktipith', label: 'Shaktipith', icon: '🌺' },
+    { id: 'vaishnava', label: 'Vaishnava', icon: '🦚' },
+    { id: 'other', label: 'Other Temple', icon: '🛕' },
+  ];
+
+  const renderTempleCard = (temple, compact = false, showBadge = true) => {
+    const categoryLabel = sects.find((s) => s.id === temple.category)?.label || temple.category;
+    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(temple.name)}&background=791916&color=d4af37`;
+
+    return (
+      <div
+        key={temple._id}
+        className={`bg-premium rounded-2xl overflow-hidden shadow-md shadow-maroon/5 border group flex flex-col hover:-translate-y-1 hover:border-gold/60 hover:shadow-xl hover:shadow-gold/10 transition-all duration-300 ${
+          previewItem?._id === temple._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'
+        }`}
+      >
+        <div className={`${compact ? 'h-24' : 'h-36'} overflow-hidden relative shrink-0`}>
+          <img
+            src={temple.profilePic || fallbackAvatar}
+            alt={temple.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            onError={(e) => { e.target.src = fallbackAvatar; }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+          {!compact && showBadge && temple.category && (
+            <div className="absolute top-2 left-2 bg-maroon/90 text-gold text-[9px] font-bold px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider border border-gold/40">
+              {categoryLabel}
+            </div>
+          )}
+          <div className="absolute top-2 right-2 bg-premium/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">
+            {temple.status === 'active' ? 'Verified' : temple.status}
+          </div>
+        </div>
+        <div className={`${compact ? 'p-2.5' : 'p-3.5'} flex flex-col flex-1 bg-gradient-to-b from-premium to-gold/5`}>
+          <h3 className={`${compact ? 'text-sm font-bold' : 'text-lg'} font-serif text-maroon mb-0.5 truncate`} title={temple.name}>
+            {temple.name}
+          </h3>
+          {temple.mainDeity && (
+            <p className={`${compact ? 'text-[11px]' : 'text-xs'} font-medium text-maroon-darker/80 mb-0.5 truncate`}>
+              🙏 {temple.mainDeity}
+            </p>
+          )}
+          <div className={`flex items-center text-maroon-darker/60 ${compact ? 'text-[11px] mb-2' : 'text-xs mb-3'}`}>
+            <span className="mr-1">📍</span>
+            <span className="truncate">{temple.location?.city || 'Unknown'}, {temple.location?.state || 'India'}</span>
+          </div>
+          <div className="flex items-center justify-between mt-auto pt-2 border-t border-gold/20">
+            <Link
+              to={`/mandir/${temple._id}`}
+              className="w-full py-1.5 text-xs font-semibold rounded-full transition-colors text-center bg-gold/15 text-maroon hover:bg-maroon hover:text-white block"
+            >
+              {compact ? 'Explore →' : 'Explore Mandir →'}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const handlePreview = async (item, itemType) => {
     try {
@@ -634,6 +744,64 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Latest Announcements (Bottom-to-Top Marquee of New Announcements) */}
+          <div className="bg-premium border border-gold/25 shadow-xl p-5 rounded-3xl shadow-maroon/5 shrink-0">
+            <div className="flex items-center justify-between mb-3 border-b border-gold/20 pb-2.5">
+              <div>
+                <h3 className="text-lg font-serif text-maroon">Latest Announcements</h3>
+                <p className="text-[11px] font-medium text-gold uppercase tracking-wider mt-0.5">
+                  New Devotee Updates
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-maroon text-gold text-[10px] font-bold uppercase tracking-wider border border-gold/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+                New
+              </span>
+            </div>
+
+            {newAnnouncements.length === 0 ? (
+              <div className="py-6 text-center text-xs text-maroon-darker/60 italic">
+                No new announcements right now.
+              </div>
+            ) : (
+              <div className="relative h-[200px] overflow-hidden">
+                {/* Soft Top & Bottom Fade */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-premium to-transparent z-10" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-premium to-transparent z-10" />
+
+                <div className="animate-marquee-vertical">
+                  {[0, 1].map((dupIdx) => (
+                    <div key={dupIdx} className="flex flex-col gap-2.5 pb-2.5">
+                      {newAnnouncements.map((ann) => (
+                        <button
+                          key={`${dupIdx}-${ann.id}`}
+                          type="button"
+                          onClick={() => setSelectedAnnouncement(ann)}
+                          className="w-full text-left bg-maroon/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/50 rounded-2xl p-3 transition-all cursor-pointer group"
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-maroon text-gold">
+                              NEW • {ann.category}
+                            </span>
+                            <span className="text-[10px] text-maroon-darker/60 shrink-0">
+                              {ann.date}
+                            </span>
+                          </div>
+                          <h4 className="text-xs font-bold text-maroon group-hover:text-maroon-dark line-clamp-2 leading-snug">
+                            {ann.title}
+                          </h4>
+                          <span className="inline-block text-[10px] font-semibold text-gold mt-1">
+                            Read Full Notice →
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
         </aside>
 
         {/* MIDDLE COLUMN: Main Content Area */}
@@ -684,7 +852,13 @@ export default function Home() {
                 <h2 className="text-2xl font-serif text-maroon mb-1">Sacred Temples</h2>
                 <p className="text-maroon-darker/70 font-serif italic text-sm">Discover the heritage of our temples</p>
               </div>
-              <Link to="/mandirs" className="inline-block shrink-0 text-gold text-sm font-semibold hover:text-maroon transition-colors">View All &rarr;</Link>
+              <button
+                type="button"
+                onClick={() => navigate('/mandirs', selectedSect !== 'all' ? { state: { category: selectedSect } } : undefined)}
+                className="inline-block shrink-0 text-gold text-sm font-semibold hover:text-maroon transition-colors cursor-pointer"
+              >
+                View All &rarr;
+              </button>
             </div>
             {loadingTemples ? (
               <div className="flex justify-center py-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold"></div></div>
@@ -705,39 +879,50 @@ export default function Home() {
                   </button>
                 )}
               </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredTemples.slice(0, 6).map((temple) => (
-                  <div key={temple._id} className={`bg-premium rounded-2xl overflow-hidden shadow-lg shadow-maroon/5 border group flex flex-col hover:-translate-y-1 hover:border-gold/60 hover:shadow-xl hover:shadow-gold/10 transition-all duration-300 ${previewItem?._id === temple._id ? 'border-maroon ring-2 ring-maroon/20' : 'border-gold/20'}`}>
-                    <div className="h-36 overflow-hidden relative shrink-0">
-                      <img src={temple.profilePic || `https://ui-avatars.com/api/?name=${encodeURIComponent(temple.name)}&background=791916&color=d4af37`} alt={temple.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(temple.name)}&background=791916&color=d4af37` }} />
-                      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-                      {temple.category && (
-                        <div className="absolute top-2 left-2 bg-maroon/90 text-gold text-[9px] font-bold px-2.5 py-0.5 rounded-full shadow-md uppercase tracking-wider border border-gold/40">
-                          {temple.category}
+            ) : selectedSect === 'all' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {featuredTempleCategories.map((cat) => {
+                  const categoryTemples = filteredTemples.filter(
+                    (t) => (t.category || '').toLowerCase() === cat.id
+                  );
+
+                  return (
+                    <div
+                      key={cat.id}
+                      className="bg-premium/80 border border-gold/25 rounded-3xl p-4 shadow-md shadow-maroon/5 flex flex-col gap-3"
+                    >
+                      <div className="flex items-center justify-between border-b border-gold/20 pb-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-lg">{cat.icon}</span>
+                          <h3 className="text-base font-serif font-bold text-maroon truncate">
+                            {cat.label}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/mandirs', { state: { category: cat.id } })}
+                          className="text-xs font-semibold text-gold hover:text-maroon shrink-0 transition-colors cursor-pointer"
+                        >
+                          View All &rarr;
+                        </button>
+                      </div>
+
+                      {categoryTemples.length === 0 ? (
+                        <div className="py-8 text-center text-xs text-maroon-darker/60 italic">
+                          No temples found in {cat.label}.
+                        </div>
+                      ) : (
+                        <div className="w-full">
+                          {renderTempleCard(categoryTemples[0], false, false)}
                         </div>
                       )}
-                      <div className="absolute top-2 right-2 bg-premium/95 text-maroon text-[9px] font-bold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider">{temple.status === 'active' ? 'Verified' : temple.status}</div>
                     </div>
-                    <div className="p-3.5 flex flex-col flex-1 bg-gradient-to-b from-premium to-gold/5">
-                      <h3 className="text-lg font-serif text-maroon mb-1 truncate" title={temple.name}>{temple.name}</h3>
-                      {temple.mainDeity && (
-                        <p className="text-xs font-medium text-maroon-darker/80 mb-1 truncate">
-                          🙏 {temple.mainDeity}
-                        </p>
-                      )}
-                      <div className="flex items-center text-maroon-darker/60 text-xs mb-3"><span className="mr-1">📍</span> <span className="truncate">{temple.location?.city || 'Unknown'}, {temple.location?.state || 'India'}</span></div>
-                      <div className="flex items-center justify-between mt-auto pt-2 border-t border-gold/20">
-                        <Link 
-                          to={`/mandir/${temple._id}`}
-                          className="w-full py-1.5 text-xs font-semibold rounded-full transition-colors text-center bg-gold/15 text-maroon hover:bg-maroon hover:text-white block"
-                        >
-                          Explore Mandir →
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                {filteredTemples.slice(0, 6).map((temple) => renderTempleCard(temple, false))}
               </div>
             )}
           </section>
@@ -852,6 +1037,80 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Yatra Helpline Card in Right Sidebar */}
+          <div className="bg-premium border border-gold/25 shadow-xl rounded-3xl p-5 shadow-maroon/5 shrink-0">
+            <div className="flex items-center justify-between mb-3.5 pb-2.5 border-b border-gold/20">
+              <div>
+                <h3 className="text-lg font-serif text-maroon">Yatra Helpline</h3>
+                {helpline.availability && (
+                  <p className="text-[11px] font-medium text-gold uppercase tracking-wider mt-0.5">
+                    {helpline.availability}
+                  </p>
+                )}
+              </div>
+              <span className="text-xl" aria-hidden="true">📞</span>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {helpline.primaryPhone && (
+                <a
+                  href={`tel:${helpline.primaryPhone.replace(/[^\d+]/g, '')}`}
+                  className="flex items-center justify-between gap-2 bg-maroon/5 hover:bg-gold/15 border border-maroon/10 hover:border-gold/40 rounded-xl px-3.5 py-2.5 transition-colors"
+                >
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-maroon-darker/60 font-bold">
+                      Toll-Free / Primary
+                    </span>
+                    <span className="text-sm font-serif font-bold tracking-wide text-maroon">
+                      {helpline.primaryPhone}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold bg-maroon text-white px-3 py-1 rounded-full shrink-0">
+                    Call Now
+                  </span>
+                </a>
+              )}
+
+              {helpline.secondaryPhone && (
+                <a
+                  href={`tel:${helpline.secondaryPhone.replace(/[^\d+]/g, '')}`}
+                  className="flex items-center justify-between text-xs bg-maroon/5 hover:bg-gold/15 border border-maroon/10 rounded-xl px-3 py-2 transition-colors"
+                >
+                  <span className="text-maroon-darker/70 font-medium">Emergency</span>
+                  <span className="font-bold text-maroon">{helpline.secondaryPhone}</span>
+                </a>
+              )}
+
+              {helpline.whatsappNumber && (
+                <a
+                  href={`https://wa.me/${helpline.whatsappNumber.replace(/[^\d]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between text-xs bg-maroon/5 hover:bg-gold/15 border border-maroon/10 rounded-xl px-3 py-2 transition-colors"
+                >
+                  <span className="text-maroon-darker/70 font-medium">💬 WhatsApp</span>
+                  <span className="font-bold text-maroon">{helpline.whatsappNumber}</span>
+                </a>
+              )}
+
+              {helpline.email && (
+                <a
+                  href={`mailto:${helpline.email}`}
+                  className="flex items-center justify-between text-xs bg-maroon/5 hover:bg-gold/15 border border-maroon/10 rounded-xl px-3 py-2 transition-colors"
+                >
+                  <span className="text-maroon-darker/70 font-medium shrink-0">✉️ Email</span>
+                  <span className="font-semibold text-maroon truncate ml-2">{helpline.email}</span>
+                </a>
+              )}
+
+              {helpline.note && (
+                <p className="text-[11px] text-maroon-darker/70 leading-relaxed pt-0.5 italic">
+                  {helpline.note}
+                </p>
+              )}
+            </div>
+          </div>
+
         </aside>
 
       </div>
@@ -933,14 +1192,14 @@ export default function Home() {
               >
                 <div className="flip-card-inner">
                   {/* Front Side: Service Image */}
-                  <div className="flip-card-front rounded-3xl overflow-hidden shadow-md border border-gold/25 bg-maroon-darker">
+                  <div className="flip-card-front rounded-3xl overflow-hidden shadow-md border border-gold/25 bg-[#1f0706]">
                     <img
                       src={srv.image}
                       alt={srv.title}
                       onError={(e) => { e.currentTarget.src = '/hero/img2.jpg'; }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-maroon-darker/95 via-maroon-darker/35 to-black/15" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#240806]/95 via-[#240806]/35 to-black/15" />
                     {/* <div className="absolute top-4 right-4 w-11 h-11 rounded-full bg-premium/90 backdrop-blur-sm border border-gold/40 flex items-center justify-center text-2xl shadow-md">
                       {srv.icon}
                     </div> */}
@@ -956,7 +1215,7 @@ export default function Home() {
 
                   {/* Back Side: Details & Book Now */}
                   <div className={`flip-card-back ${colorClass} rounded-3xl p-6 shadow-xl border border-gold/30 flex flex-col items-center text-center`}>
-                    <div className="w-16 h-16 bg-premium shadow-md shadow-maroon/5/80 rounded-full flex items-center justify-center text-3xl mb-5 shadow-sm">
+                    <div className="w-16 h-16 bg-[#fdfbf7]/90 rounded-full flex items-center justify-center text-3xl mb-5 shadow-sm">
                       {srv.icon}
                     </div>
                     <h3 className="text-xl font-serif font-bold mb-3 leading-tight">{srv.title}</h3>
@@ -964,7 +1223,7 @@ export default function Home() {
                     <Link
                       to={srv.link || '/gallery'}
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sm font-bold uppercase tracking-wider bg-premium shadow-md shadow-maroon/5 inline-block transition-all rounded-full px-6 py-2.5 hover:shadow-lg hover:scale-105"
+                      className="text-sm font-bold uppercase tracking-wider bg-[#fdfbf7]/90 shadow-md inline-block transition-all rounded-full px-6 py-2.5 hover:shadow-lg hover:scale-105"
                     >
                       {srv.buttonText || 'Book Now →'}
                     </Link>
@@ -1082,6 +1341,66 @@ export default function Home() {
         isOpen={isSevadarModalOpen} 
         onClose={() => setIsSevadarModalOpen(false)} 
       />
+
+      {/* Full Announcement Modal */}
+      <AnimatePresence>
+        {selectedAnnouncement && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedAnnouncement(null)}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 16 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-premium border border-gold/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedAnnouncement(null)}
+                aria-label="Close announcement"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-maroon/10 hover:bg-maroon hover:text-white text-maroon font-bold flex items-center justify-center transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className="flex items-center gap-2 mb-3">
+                <span className="px-2.5 py-0.5 rounded-full bg-maroon text-gold text-[10px] font-bold uppercase tracking-wider">
+                  NEW • {selectedAnnouncement.category}
+                </span>
+                <span className="text-xs font-medium text-maroon-darker/60">
+                  {selectedAnnouncement.date}
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-maroon mb-3 pr-8 leading-snug">
+                {selectedAnnouncement.title}
+              </h3>
+
+              <div className="bg-maroon/5 border border-gold/20 rounded-2xl p-4 mb-6">
+                <p className="text-sm text-maroon-darker/85 leading-relaxed">
+                  {selectedAnnouncement.fullText}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAnnouncement(null)}
+                  className="px-6 py-2 rounded-full bg-maroon hover:bg-maroon-dark text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
     </>
   );

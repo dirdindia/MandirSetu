@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../../api';
 
+const CATEGORY_LABELS = {
+  vaishnava: 'Vaishnava',
+  shaktipith: 'Shaktipith',
+  jyotirling: 'Jyotirling',
+  other: 'Other Temple',
+};
+
 export default function Mandirs() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const category = location.state?.category || '';
   const [temples, setTemples] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -10,10 +20,15 @@ export default function Mandirs() {
   const limit = 9;
 
   useEffect(() => {
+    setCurrentPage(1);
+  }, [category]);
+
+  useEffect(() => {
     const fetchTemples = async () => {
       setLoading(true);
       try {
-        const res = await api.get(`/mandirs?page=${currentPage}&limit=${limit}&independent=true`);
+        const categoryQuery = category ? `&sect=${encodeURIComponent(category)}` : '';
+        const res = await api.get(`/mandirs?page=${currentPage}&limit=${limit}&independent=true${categoryQuery}`);
         setTemples(res.data.data || []);
         setTotalPages(res.data.totalPages || 1);
       } catch (err) {
@@ -24,7 +39,7 @@ export default function Mandirs() {
     };
     fetchTemples();
     window.scrollTo(0, 0);
-  }, [currentPage]);
+  }, [currentPage, category]);
 
   const handleNext = () => {
     if (currentPage < totalPages) setCurrentPage(prev => prev + 1);
@@ -34,16 +49,35 @@ export default function Mandirs() {
     if (currentPage > 1) setCurrentPage(prev => prev - 1);
   };
 
+  const categoryLabel = CATEGORY_LABELS[category] || category;
+
   return (
     <div className="pt-24 pb-20 min-h-screen bg-premium font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center">
           <h1 className="text-4xl sm:text-5xl font-serif font-bold text-maroon mb-4 drop-shadow-sm">
-            Sacred <span className="text-gold">Temples</span>
+            {categoryLabel ? (
+              <>
+                {categoryLabel} <span className="text-gold">Temples</span>
+              </>
+            ) : (
+              <>
+                Sacred <span className="text-gold">Temples</span>
+              </>
+            )}
           </h1>
           <p className="text-maroon-darker/70 text-lg max-w-2xl mx-auto font-medium">
             Explore and discover the most divine and historic temples across the country.
           </p>
+          {category && (
+            <button
+              type="button"
+              onClick={() => navigate('/mandirs', { replace: true, state: null })}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs font-bold text-maroon transition-colors cursor-pointer"
+            >
+              Show All Temples
+            </button>
+          )}
           <div className="w-24 h-1 bg-gold/30 mx-auto mt-6"></div>
         </div>
 

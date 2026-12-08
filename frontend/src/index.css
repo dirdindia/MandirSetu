@@ -56,6 +56,19 @@
   animation-play-state: paused;
 }
 
+@keyframes marqueeVertical {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-marquee-vertical {
+  animation: marqueeVertical 18s linear infinite;
+}
+
+.animate-marquee-vertical:hover {
+  animation-play-state: paused;
+}
+
 @keyframes spinSlow {
   from {
     transform: rotate(0deg);

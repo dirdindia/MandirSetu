@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import Announcements from './pages/Announcements';
+import Settings from './pages/Settings';
 import OnboardMandir from './pages/onboarding/OnboardMandir';
 import OnboardDham from './pages/onboarding/OnboardDham';
 import HireStaff from './pages/onboarding/HireStaff';
@@ -47,6 +49,7 @@ function App() {
         
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/announcements" element={<Announcements />} />
           <Route path="/onboard-mandir" element={<OnboardMandir />} />
           <Route path="onboard-dham" element={<OnboardDham />} />
           <Route path="hire-staff" element={<HireStaff />} />
@@ -60,7 +63,7 @@ function App() {
           <Route path="/bookings/hotels" element={<HotelRequests />} />
           <Route path="/bookings/restaurants" element={<RestaurantRequests />} />
           <Route path="/group-bookings" element={<GroupBookings />} />
-          <Route path="settings" element={<div className="p-8">Settings Page Coming Soon</div>} />
+          <Route path="settings" element={<Settings />} />
           <Route path="/edit-mandir/:id" element={<EditMandir />} />
           <Route path="/edit-dham/:id" element={<EditDham />} />
           <Route path="/mandirs" element={<MandirList />} />
