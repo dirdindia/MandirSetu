@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { computePanchanga } from 'vedic-panchanga';
+import { State, City } from 'country-state-city';
 import ApplySevadarModal from '../../components/ApplySevadarModal';
 import api from '../../api';
 
@@ -61,8 +62,35 @@ export default function Home() {
     { id: 'other', label: 'Other Temple', icon: '🛕' }
   ];
 
-  const statesList = ['All', 'Uttarakhand', 'Uttar Pradesh', 'Gujarat', 'Maharashtra', 'Madhya Pradesh', 'Tamil Nadu'];
-  const citiesList = ['All', 'Varanasi', 'Haridwar', 'Rishikesh', 'Mathura', 'Dwarka', 'Somnath', 'Ujjain'];
+  const indiaStates = useMemo(
+    () => [...State.getStatesOfCountry('IN')].sort((a, b) => a.name.localeCompare(b.name)),
+    []
+  );
+
+  const statesList = useMemo(
+    () => ['All', ...indiaStates.map((s) => s.name)],
+    [indiaStates]
+  );
+
+  const citiesList = useMemo(() => {
+    const matchedState = selectedState
+      ? indiaStates.find((s) => s.name.toLowerCase() === selectedState.toLowerCase())
+      : null;
+
+    const rawCities = matchedState
+      ? City.getCitiesOfState('IN', matchedState.isoCode)
+      : City.getCitiesOfCountry('IN');
+
+    const uniqueNames = Array.from(new Set(rawCities.map((c) => c.name))).sort((a, b) =>
+      a.localeCompare(b)
+    );
+    return ['All', ...uniqueNames];
+  }, [indiaStates, selectedState]);
+
+  const handleStateChange = (nextState) => {
+    setSelectedState(nextState);
+    setSelectedCity('');
+  };
 
   useEffect(() => {
     const introTimer = setTimeout(() => {
@@ -679,7 +707,7 @@ export default function Home() {
                 <h4 className="text-[11px] font-bold text-maroon-darker/70 uppercase tracking-widest mb-1.5">State</h4>
                 <select 
                   value={selectedState} 
-                  onChange={(e) => setSelectedState(e.target.value)}
+                  onChange={(e) => handleStateChange(e.target.value)}
                   className="w-full bg-premium border border-gold/30 text-maroon-darker text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-maroon transition-colors"
                 >
                   {statesList.map(state => <option key={state} value={state === 'All' ? '' : state} className="bg-premium text-maroon-darker">{state}</option>)}
