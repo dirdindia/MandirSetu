@@ -33,8 +33,7 @@ export default function DhamList() {
         icon: 'error',
         title: 'Error',
         text: 'Failed to load Dham list',
-        confirmButtonColor: '#f97316'
-      });
+});
     } finally {
       setLoading(false);
     }
@@ -58,9 +57,8 @@ export default function DhamList() {
       text: "You won't be able to revert this!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, delete it!'
+confirmButtonText: 'Yes, delete it!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
@@ -97,7 +95,7 @@ export default function DhamList() {
                 <th className="p-4 text-center">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan="5" className="p-8 text-center text-gold">Loading Dhams...</td>

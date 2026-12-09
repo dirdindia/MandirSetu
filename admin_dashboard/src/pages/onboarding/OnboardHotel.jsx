@@ -90,7 +90,7 @@ export default function OnboardHotel() {
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      Swal.fire({ icon: 'error', title: 'Oops...', text: 'Geolocation is not supported by your browser', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+      Swal.fire({ icon: 'error', title: 'Oops...', text: 'Geolocation is not supported by your browser', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } });
       return;
     }
     
@@ -100,7 +100,7 @@ export default function OnboardHotel() {
         setFormData({ ...formData, latitude: pos.coords.latitude.toString(), longitude: pos.coords.longitude.toString() });
         Swal.fire({ icon: 'success', title: 'Location Fetched!', timer: 2000, showConfirmButton: false });
       },
-      () => Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to retrieve location.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } })
+      () => Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to retrieve location.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } })
     );
   };
 
@@ -125,7 +125,7 @@ export default function OnboardHotel() {
       }));
       setFetchedLocationDetails({ fullAddress: data.display_name, city: data.address?.city || data.address?.town, state: data.address?.state, pincode: data.address?.postcode });
       Swal.fire({ icon: 'success', title: 'Location Resolved!', timer: 2000, showConfirmButton: false });
-    } catch (error) { Swal.fire({ icon: 'error', title: 'Failed', text: error.message, customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } }); }
+    } catch (error) { Swal.fire({ icon: 'error', title: 'Failed', text: error.message, customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } }); }
   };
 
   const handleFileChange = async (e, fieldName) => {
@@ -142,7 +142,7 @@ export default function OnboardHotel() {
       }));
       Swal.fire({ icon: 'success', title: 'Uploaded!', text: `${fieldName === 'gallery' ? 'Gallery' : 'Profile'} image uploaded.`, timer: 1500, showConfirmButton: false });
     } catch (error) {
-      Swal.fire({ icon: 'error', title: 'Upload Failed', text: 'Error uploading image.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+      Swal.fire({ icon: 'error', title: 'Upload Failed', text: 'Error uploading image.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } });
     } finally { setUploadingField(""); }
   };
 
@@ -153,7 +153,7 @@ export default function OnboardHotel() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.entityId) {
-      Swal.fire({ icon: 'warning', title: 'Select Entity', text: 'Please select a Mandir or Dham.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+      Swal.fire({ icon: 'warning', title: 'Select Entity', text: 'Please select a Mandir or Dham.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } });
       return;
     }
     setLoading(true);
@@ -178,15 +178,15 @@ export default function OnboardHotel() {
 
       if (isEditMode) {
         await api.put(`/hotels/${editData._id}`, payload);
-        Swal.fire({ icon: 'success', title: 'Updated!', text: 'Hotel successfully updated.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+        Swal.fire({ icon: 'success', title: 'Updated!', text: 'Hotel successfully updated.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } });
         navigate('/directories/hotels');
       } else {
         await api.post('/hotels', payload);
-        Swal.fire({ icon: 'success', title: 'Hotel Onboarded!', text: 'Hotel successfully added to the platform.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } });
+        Swal.fire({ icon: 'success', title: 'Hotel Onboarded!', text: 'Hotel successfully added to the platform.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } });
         setFormData({ name: '', description: '', starRating: '', startingPrice: '', policies: [], roomTypes: [], amenities: [], hasHall: false, foodAvailable: false, openTime: '', closeTime: '', alwaysOpen: false, address: '', city: '', state: '', pincode: '', latitude: '', longitude: '', managerName: '', phone: '', email: '', website: '', profilePic: '', gallery: [], entityType: 'mandir', entityId: '' });
         setStep(1);
       }
-    } catch (err) { Swal.fire({ icon: 'error', title: 'Failed', text: err.response?.data?.message || 'Error occurred.', customClass: { confirmButton: 'bg-maroon-darker text-white rounded-xl' } }); } finally { setLoading(false); }
+    } catch (err) { Swal.fire({ icon: 'error', title: 'Failed', text: err.response?.data?.message || 'Error occurred.', customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' } }); } finally { setLoading(false); }
   };
 
   return (

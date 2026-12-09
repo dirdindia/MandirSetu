@@ -62,12 +62,12 @@ export default function Login() {
           alt="Temple Background" 
           className="absolute inset-0 w-full h-full object-cover opacity-80"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-maroon-darker via-maroon-darker/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2a0807] via-[#2a0807]/50 to-transparent"></div>
         <div className="relative z-10 p-12 text-center max-w-lg">
-           <h2 className="text-4xl lg:text-5xl font-serif font-bold text-premium mb-6 tracking-wide leading-tight drop-shadow-lg">
+           <h2 className="text-4xl lg:text-5xl font-serif font-bold text-[#fdfbf7] mb-6 tracking-wide leading-tight drop-shadow-lg">
              Mandir Setu
            </h2>
-           <p className="text-lg text-premium/90 font-light drop-shadow-md">
+           <p className="text-lg text-[#fdfbf7]/90 font-light drop-shadow-md">
              Overseeing the divine journey for millions of devotees. Ensuring authentic and secure experiences.
            </p>
            <div className="w-24 h-1 bg-gold/50 mx-auto mt-8"></div>
@@ -140,7 +140,7 @@ export default function Login() {
             <div className="pt-2">
               <button
                 type="submit"
-                className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-bold rounded-xl text-premium bg-gradient-to-r from-maroon to-maroon-dark hover:from-maroon-dark hover:to-maroon-darker focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-maroon active:scale-[0.98] shadow-xl shadow-maroon/20 transition-all cursor-pointer tracking-wider"
+                className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-gradient-to-r from-maroon to-maroon-dark hover:from-maroon-dark hover:to-maroon-darker focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-maroon active:scale-[0.98] shadow-xl shadow-maroon/20 transition-all cursor-pointer tracking-wider"
               >
                 SIGN IN AS ADMIN
               </button>

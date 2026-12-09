@@ -33,8 +33,7 @@ export default function MandirList() {
         icon: 'error',
         title: 'Error',
         text: 'Failed to load Mandir list',
-        confirmButtonColor: '#f97316'
-      });
+});
     } finally {
       setLoading(false);
     }
@@ -58,9 +57,8 @@ export default function MandirList() {
       text: "You won't be able to revert this!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, delete it!'
+confirmButtonText: 'Yes, delete it!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
@@ -97,7 +95,7 @@ export default function MandirList() {
                 <th className="p-4 text-center">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan="5" className="p-8 text-center text-gold">Loading mandirs...</td>
@@ -109,7 +107,16 @@ export default function MandirList() {
               ) : (
                 mandirs.map((mandir) => (
                   <tr key={mandir._id} className="hover:bg-gold/5 transition-colors cursor-pointer" onClick={() => navigate(`/mandirs/${mandir._id}/details`)}>
-                    <td className="p-4 font-medium text-maroon-darker">{mandir.name}</td>
+                    <td className="p-4 font-medium text-maroon-darker">
+                      <div className="flex items-center gap-2">
+                        <span>{mandir.name}</span>
+                        {mandir.placementOnTop && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-gold/25 text-maroon border border-gold/40">
+                            Top #1
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-4 text-maroon-darker/70">
                       {mandir.location?.city}, {mandir.location?.state}
                     </td>

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
 import { 
   Building2, 
   Users, 
@@ -39,6 +40,8 @@ const recentActivities = [
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
+  const axisTickColor = isDarkMode ? '#d6ccc4' : '#3a0d0a';
 
   useEffect(() => {
     const token = localStorage.getItem('auth-token');
@@ -143,14 +146,20 @@ export default function Dashboard() {
                     <stop offset="95%" stopColor="#d4af37" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#3a0d0a', opacity: 0.5, fontSize: 12, fontWeight: 600}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#3a0d0a', opacity: 0.5, fontSize: 12, fontWeight: 600}} />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#d4af37" strokeOpacity={0.15} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '12px', border: '1px solid rgba(212,175,55,0.3)', boxShadow: '0 10px 15px -3px rgba(121, 25, 22, 0.1)' }}
-                  itemStyle={{ fontWeight: 'bold', color: '#3a0d0a' }}
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: axisTickColor, opacity: 0.7, fontSize: 12, fontWeight: 600 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: axisTickColor, opacity: 0.7, fontSize: 12, fontWeight: 600 }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#d4af37" strokeOpacity={0.18} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDarkMode ? '#1b1514' : '#fffdf9',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(212,175,55,0.35)',
+                    color: isDarkMode ? '#f5efe6' : '#3a0d0a',
+                    boxShadow: '0 10px 15px -3px rgba(121, 25, 22, 0.15)',
+                  }}
+                  itemStyle={{ fontWeight: 'bold', color: isDarkMode ? '#f5efe6' : '#3a0d0a' }}
                 />
-                <Area type="monotone" dataKey="devotees" stroke="#791916" strokeWidth={3} fillOpacity={1} fill="url(#colorDevotees)" />
+                <Area type="monotone" dataKey="devotees" stroke={isDarkMode ? '#e0534f' : '#791916'} strokeWidth={3} fillOpacity={1} fill="url(#colorDevotees)" />
                 <Area type="monotone" dataKey="bookings" stroke="#d4af37" strokeWidth={3} fillOpacity={1} fill="url(#colorBookings)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -181,7 +190,7 @@ export default function Dashboard() {
                 <div>
                   <span className={`text-[10px] px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider
                     ${activity.status === 'Completed' ? 'bg-maroon/10 text-maroon border border-maroon/20' : 
-                      activity.status === 'Pending' ? 'bg-gold/10 text-[#9c7b16] border border-gold/30' : 
+                      activity.status === 'Pending' ? 'bg-gold/15 text-[#9c7b16] border border-gold/30' : 
                       'bg-red-50 text-red-600 border border-red-200'}`}
                   >
                     {activity.status}

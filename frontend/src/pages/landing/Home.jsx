@@ -56,8 +56,8 @@ export default function Home() {
   const sects = [
     { id: 'all', label: 'All Paths', icon: '🕉️' },
     { id: 'vaishnava', label: 'Vaishnava', icon: '🦚' },
-    { id: 'shaktipith', label: 'Shaktipith', icon: '🌺' },
     { id: 'jyotirling', label: 'Jyotirling', icon: '🔱' },
+    { id: 'shaktipith', label: 'Shaktipith', icon: '🌺' },
     { id: 'other', label: 'Other Temple', icon: '🛕' }
   ];
 
@@ -348,9 +348,9 @@ export default function Home() {
   });
 
   const featuredTempleCategories = [
+    { id: 'vaishnava', label: 'Vaishnava', icon: '🦚' },
     { id: 'jyotirling', label: 'Jyotirling', icon: '🔱' },
     { id: 'shaktipith', label: 'Shaktipith', icon: '🌺' },
-    { id: 'vaishnava', label: 'Vaishnava', icon: '🦚' },
     { id: 'other', label: 'Other Temple', icon: '🛕' },
   ];
 

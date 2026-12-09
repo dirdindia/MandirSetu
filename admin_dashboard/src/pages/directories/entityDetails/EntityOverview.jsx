@@ -39,7 +39,7 @@ export default function EntityOverview() {
                         href={`https://www.google.com/maps/search/?api=1&query=${overview.geolocation.latitude},${overview.geolocation.longitude}`}
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-[10px] bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 px-2 py-0.5 rounded transition-colors font-medium"
+                        className="text-[10px] bg-blue-50 text-blue-600 hover:bg-blue-100 px-2 py-0.5 rounded transition-colors font-medium"
                       >
                         View on Map
                       </a>

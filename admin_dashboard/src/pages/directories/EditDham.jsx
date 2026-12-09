@@ -146,7 +146,7 @@ export default function EditDham() {
         icon: 'error',
         title: 'Oops...',
         text: 'Geolocation is not supported by your browser',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
       return;
     }
@@ -181,7 +181,7 @@ export default function EditDham() {
           icon: 'error',
           title: 'Location Error',
           text: 'Unable to retrieve your location. Please enter manually.',
-          customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+          customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
         });
       }
     );
@@ -255,7 +255,7 @@ export default function EditDham() {
         icon: 'error',
         title: 'Resolution Failed',
         text: error.message || 'Something went wrong fetching the location.',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     }
   };
@@ -295,7 +295,7 @@ export default function EditDham() {
         icon: 'error',
         title: 'Upload Failed',
         text: 'Could not upload the images. Please check your Cloudinary config.',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     } finally {
       setUploadingField("");
@@ -332,7 +332,7 @@ export default function EditDham() {
         icon: 'success',
         title: 'Dham Updated!',
         text: 'The Dham details have been successfully updated.',
-        customClass: { confirmButton: 'bg-maroon text-white px-6 py-2 rounded-lg font-bold cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
       
       navigate('/dhams');
@@ -341,7 +341,7 @@ export default function EditDham() {
         icon: 'error',
         title: 'Submission Failed',
         text: err.response?.data?.message || 'Failed to onboard Dham. Please try again.',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     } finally {
       setLoading(false);
@@ -371,7 +371,7 @@ export default function EditDham() {
             onClick={() => setStep(s.num)}
             className="flex flex-col items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
           >
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400  dark:border-slate-900 group-hover:border-gold/30'}`}>
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400 group-hover:border-gold/30'}`}>
               {s.icon}
             </div>
             <span className={`text-xs font-bold transition-colors ${step >= s.num ? 'text-maroon-dark' : 'text-slate-400 group-hover:text-gold'}`}>{s.label}</span>
@@ -579,8 +579,8 @@ export default function EditDham() {
             <h3 className="text-xl font-bold text-maroon mb-6 border-b pb-2">Location & Geolocation</h3>
             
             {/* Quick Location Fill Feature */}
-            <div className="bg-gold/10 dark:bg-indigo-900/10 p-5 rounded-2xl border border-gold/30 dark:border-maroon-darker/50 mb-6">
-              <label className="block text-sm font-bold text-indigo-900 dark:text-gold mb-2">
+            <div className="bg-gold/10 p-5 rounded-2xl border border-gold/30 mb-6">
+              <label className="block text-sm font-bold text-indigo-900 mb-2">
                 Quick Fill (Enter Lat, Lng OR Plus Code)
               </label>
               <div className="flex gap-3">
@@ -588,7 +588,7 @@ export default function EditDham() {
                   type="text" 
                   value={quickLocationInput} 
                   onChange={(e) => setQuickLocationInput(e.target.value)} 
-                  className="flex-1 px-4 py-3 bg-white border border-gold/30 dark:border-maroon-darker rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" 
+                  className="flex-1 px-4 py-3 bg-white border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" 
                   placeholder="e.g. 25.3109, 83.0107 OR 8JMP6M8X+28" 
                 />
                 <button 
@@ -601,7 +601,7 @@ export default function EditDham() {
               </div>
 
               {fetchedLocationDetails && (
-                <div className="mt-4 p-4 bg-white rounded-xl border border-gold/20 dark:border-slate-700 shadow-sm">
+                <div className="mt-4 p-4 bg-white rounded-xl border border-gold/20 shadow-sm">
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Fetched Details</h4>
                   <p className="text-sm text-maroon-darker/80 mb-1"><strong>Address:</strong> {fetchedLocationDetails.fullAddress}</p>
                   <div className="flex gap-4 text-sm text-maroon-darker/70">
@@ -631,11 +631,11 @@ export default function EditDham() {
                 <input type="text" name="pincode" value={formData.pincode} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. 221001" />
               </div>
               
-              <div className="md:col-span-3 mt-4 p-5 bg-gold/10 dark:bg-indigo-900/20 border border-gold/30 dark:border-maroon-darker rounded-2xl">
+              <div className="md:col-span-3 mt-4 p-5 bg-gold/10 border border-gold/30 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h4 className="font-bold text-maroon-darker dark:text-gold flex items-center gap-2"><Map size={18}/> Geolocation (Required)</h4>
-                    <p className="text-xs text-maroon-dark dark:text-maroon mt-1">Fetch coordinates to show Dham on the map.</p>
+                    <h4 className="font-bold text-maroon-darker flex items-center gap-2"><Map size={18}/> Geolocation (Required)</h4>
+                    <p className="text-xs text-maroon-dark mt-1">Fetch coordinates to show Dham on the map.</p>
                   </div>
                   <button onClick={handleGetLocation} type="button" className="px-4 py-2 bg-gradient-to-r from-maroon to-maroon-dark hover:from-maroon-dark hover:to-maroon-darker shadow-md shadow-maroon/20 text-white text-sm font-bold rounded-lg cursor-pointer transition-all active:scale-[0.98]">
                     Detect My Location

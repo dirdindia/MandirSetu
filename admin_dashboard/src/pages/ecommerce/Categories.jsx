@@ -67,9 +67,8 @@ export default function Categories() {
       text: `Are you sure you want to ${actionText} this category?`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#3b82f6',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: `Yes, ${actionText} it!`
+confirmButtonText: `Yes, ${actionText} it!`,
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm', cancelButton: 'ms-swal-cancel' }
     });
 
     if (!result.isConfirmed) return;
@@ -124,9 +123,8 @@ export default function Categories() {
       text: "You won't be able to revert this!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, delete it!'
+confirmButtonText: 'Yes, delete it!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     });
 
     if (!result.isConfirmed) return;

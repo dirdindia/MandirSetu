@@ -122,7 +122,7 @@ export default function EntityListTab({ listType }) {
             <Loader2 size={24} className="animate-spin text-blue-500" />
           </div>
         ) : listData.length > 0 ? (
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <ul className="divide-y divide-slate-100">
             {listData.map((item) => (
               <li 
                 key={item._id} 
@@ -145,11 +145,11 @@ export default function EntityListTab({ listType }) {
                   </div>
                   
                   <div className="flex items-center gap-4 shrink-0">
-                    <button className="text-slate-400 hover:text-blue-500 bg-white border border-gold/20 dark:border-slate-700 p-2 rounded-full shadow-sm">
+                    <button className="text-slate-400 hover:text-blue-500 bg-white border border-gold/20 p-2 rounded-full shadow-sm">
                       <Eye size={16} />
                     </button>
                     {item.profilePic || item.image ? (
-                      <img src={item.profilePic || item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover border border-gold/20 dark:border-slate-700" />
+                      <img src={item.profilePic || item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover border border-gold/20" />
                     ) : null}
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export default function EntityListTab({ listType }) {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1 || isLoading}
-              className="p-1.5 rounded-lg border border-gold/20 dark:border-slate-700 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-gold/20 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
@@ -182,7 +182,7 @@ export default function EntityListTab({ listType }) {
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages || isLoading}
-              className="p-1.5 rounded-lg border border-gold/20 dark:border-slate-700 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-gold/20 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={18} />
             </button>

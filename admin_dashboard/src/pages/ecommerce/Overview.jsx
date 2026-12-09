@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTheme } from '../../contexts/ThemeContext';
 import { 
   IndianRupee, 
   ShoppingBag, 
@@ -96,6 +97,7 @@ const getStatusBadge = (status) => {
 
 export default function Overview() {
   const [timeRange, setTimeRange] = useState('7days');
+  const { isDarkMode } = useTheme();
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -117,7 +119,7 @@ export default function Overview() {
             <option value="30days">Last 30 Days</option>
             <option value="year">This Year</option>
           </select>
-          <button className="bg-gradient-to-r from-maroon-darker to-maroon-darker hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm shadow-blue-500/30 transition-all flex items-center">
+          <button className="bg-maroon hover:bg-maroon-dark text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all flex items-center cursor-pointer">
             <Filter size={16} className="mr-2" />
             Filter
           </button>
@@ -177,11 +179,17 @@ export default function Overview() {
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dx={-10} tickFormatter={(val) => `₹${val}`} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? 'rgba(212,175,55,0.16)' : '#e2e8f0'} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: isDarkMode ? '#a89d95' : '#64748b', fontSize: 12 }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: isDarkMode ? '#a89d95' : '#64748b', fontSize: 12 }} dx={-10} tickFormatter={(val) => `₹${val}`} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDarkMode ? '#1b1514' : '#ffffff',
+                    color: isDarkMode ? '#f5efe6' : '#1e293b',
+                    borderRadius: '12px',
+                    border: isDarkMode ? '1px solid rgba(212,175,55,0.28)' : 'none',
+                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.15)',
+                  }}
                   formatter={(value) => [`₹${value}`, 'Revenue']}
                 />
                 <Area type="monotone" dataKey="sales" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
@@ -199,12 +207,18 @@ export default function Overview() {
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topProductsData} layout="vertical" margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={isDarkMode ? 'rgba(212,175,55,0.16)' : '#e2e8f0'} />
                 <XAxis type="number" hide />
-                <YAxis dataKey="name" type="category" width={120} axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                <Tooltip 
-                  cursor={{fill: '#f1f5f9'}}
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                <YAxis dataKey="name" type="category" width={120} axisLine={false} tickLine={false} tick={{ fill: isDarkMode ? '#a89d95' : '#64748b', fontSize: 12 }} />
+                <Tooltip
+                  cursor={{ fill: isDarkMode ? 'rgba(212,175,55,0.08)' : '#f1f5f9' }}
+                  contentStyle={{
+                    backgroundColor: isDarkMode ? '#1b1514' : '#ffffff',
+                    color: isDarkMode ? '#f5efe6' : '#1e293b',
+                    borderRadius: '12px',
+                    border: isDarkMode ? '1px solid rgba(212,175,55,0.28)' : 'none',
+                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.15)',
+                  }}
                   formatter={(value) => [value, 'Units Sold']}
                 />
                 <Bar dataKey="sales" fill="#8b5cf6" radius={[0, 4, 4, 0]} barSize={24} />

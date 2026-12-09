@@ -59,7 +59,7 @@ export default function EventsList() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-premium border-b border-gold/20 dark:border-slate-700">
+              <tr className="bg-premium border-b border-gold/20">
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Event</th>
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Date & Time</th>
                 <th className="p-4 text-sm font-semibold text-maroon-darker/60">Category</th>
@@ -110,7 +110,7 @@ export default function EventsList() {
                     <td className="p-4">
                       <button 
                         onClick={() => handleDelete(event._id)}
-                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Delete Event"
                       >
                         <Trash2 size={18} />

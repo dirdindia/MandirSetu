@@ -73,8 +73,8 @@ export default function EntityDetailsLayout({ type }) {
         </Link>
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-maroon dark:text-slate-100">{overview.name}</h1>
-            <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 uppercase tracking-wider">
+            <h1 className="text-2xl font-bold text-maroon">{overview.name}</h1>
+            <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700 uppercase tracking-wider">
               {type}
             </span>
           </div>
@@ -99,8 +99,8 @@ export default function EntityDetailsLayout({ type }) {
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative ${
                   isActive
-                    ? 'text-blue-600 dark:text-blue-400'
-                    : 'text-maroon-darker/60 hover:text-maroon dark:hover:text-slate-200'
+                    ? 'text-blue-600'
+                    : 'text-maroon-darker/60 hover:text-maroon'
                 }`
               }
             >
@@ -109,7 +109,7 @@ export default function EntityDetailsLayout({ type }) {
                   {tab.icon}
                   <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider">{tab.label}</span>
                   {isActive && (
-                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-1 bg-blue-600 dark:bg-blue-400 rounded-b-full" />
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-1 bg-blue-600 rounded-b-full" />
                   )}
                 </>
               )}

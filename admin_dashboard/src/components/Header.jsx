@@ -14,9 +14,8 @@ export default function Header({ toggleSidebar }) {
       text: "You will be logged out of the Admin Portal.",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ea580c',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Yes, log out'
+      confirmButtonText: 'Yes, log out',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     }).then((result) => {
       if (result.isConfirmed) {
         localStorage.removeItem('auth-token');

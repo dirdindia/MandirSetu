@@ -127,7 +127,8 @@ export const mandirDhamValidationSchema = Joi.object({
     })
   ).optional(),
   mandirSetuTip: Joi.string().allow('').trim().optional(),
-  religiousImportance: Joi.string().allow('').trim().optional()
+  religiousImportance: Joi.string().allow('').trim().optional(),
+  placementOnTop: Joi.boolean().optional()
 });
 
 export const staffValidationSchema = Joi.object({

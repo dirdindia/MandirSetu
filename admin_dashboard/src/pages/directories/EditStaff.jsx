@@ -105,7 +105,7 @@ export default function EditStaff() {
         icon: 'error',
         title: 'Oops...',
         text: 'Geolocation is not supported by your browser',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
       return;
     }
@@ -137,7 +137,7 @@ export default function EditStaff() {
           icon: 'error',
           title: 'Location Error',
           text: 'Unable to retrieve location.',
-          customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+          customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
         });
       }
     );
@@ -200,7 +200,7 @@ export default function EditStaff() {
     } catch (error) {
       Swal.fire({
         icon: 'error', title: 'Resolution Failed', text: error.message,
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     }
   };
@@ -240,7 +240,7 @@ export default function EditStaff() {
         icon: 'error',
         title: 'Upload Failed',
         text: 'Could not upload the file. Please check your config.',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     } finally {
       setUploadingField("");
@@ -270,7 +270,7 @@ export default function EditStaff() {
         icon: 'success',
         title: 'Staff Updated!',
         text: 'The staff member details have been updated.',
-        customClass: { confirmButton: 'bg-maroon text-white px-6 py-2 rounded-lg font-bold cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       }).then(() => {
         navigate('/staff');
       });
@@ -279,7 +279,7 @@ export default function EditStaff() {
         icon: 'error',
         title: 'Update Failed',
         text: err.response?.data?.message || 'Failed to update staff. Please try again.',
-        customClass: { confirmButton: 'bg-maroon text-white px-4 py-2 rounded-lg cursor-pointer' }
+        customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm' }
       });
     } finally {
       setLoading(false);
@@ -309,7 +309,7 @@ export default function EditStaff() {
             onClick={() => setStep(s.num)}
             className="flex flex-col items-center gap-2 cursor-pointer group hover:scale-105 transition-transform"
           >
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400  dark:border-slate-900 group-hover:border-gold/30'}`}>
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400 group-hover:border-gold/30'}`}>
               {s.icon}
             </div>
             <span className={`text-xs font-bold transition-colors ${step >= s.num ? 'text-maroon' : 'text-slate-400 group-hover:text-gold'}`}>{s.label}</span>
@@ -359,7 +359,7 @@ export default function EditStaff() {
               </div>
               
               <div className="md:col-span-2 mt-2 p-5 bg-gold/10 border border-gold/30 rounded-2xl">
-                <label className="block text-sm font-bold text-maroon dark:text-gold mb-2">
+                <label className="block text-sm font-bold text-maroon mb-2">
                   Quick Fill Location (Enter Lat, Lng OR Plus Code)
                 </label>
                 <div className="flex gap-3 mb-6">
@@ -380,7 +380,7 @@ export default function EditStaff() {
                 </div>
 
                 {fetchedLocationDetails && (
-                  <div className="mb-6 p-4 bg-white rounded-xl border border-gold/20 dark:border-slate-700 shadow-sm">
+                  <div className="mb-6 p-4 bg-white rounded-xl border border-gold/20 shadow-sm">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Fetched Details</h4>
                     <p className="text-sm text-maroon-darker/80 mb-1"><strong>Address:</strong> {fetchedLocationDetails.fullAddress}</p>
                     <div className="flex gap-4 text-sm text-maroon-darker/70">
@@ -393,8 +393,8 @@ export default function EditStaff() {
 
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h4 className="font-bold text-maroon dark:text-gold flex items-center gap-2"><Map size={18}/> Geolocation</h4>
-                    <p className="text-xs text-maroon dark:text-maroon mt-1">Fetch coordinates to mark home location on map.</p>
+                    <h4 className="font-bold text-maroon flex items-center gap-2"><Map size={18}/> Geolocation</h4>
+                    <p className="text-xs text-maroon mt-1">Fetch coordinates to mark home location on map.</p>
                   </div>
                   <button onClick={handleGetLocation} type="button" className="px-4 py-2 bg-maroon hover:bg-maroon-dark shadow-md text-white text-sm font-bold rounded-lg transition-all cursor-pointer">
                     Detect Location
@@ -402,11 +402,11 @@ export default function EditStaff() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-maroon/70 dark:text-gold/70 mb-1">Latitude</label>
+                    <label className="block text-xs font-bold text-maroon/70 mb-1">Latitude</label>
                     <input type="text" name="latitude" value={formData.latitude} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-maroon" placeholder="25.3109" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-maroon/70 dark:text-gold/70 mb-1">Longitude</label>
+                    <label className="block text-xs font-bold text-maroon/70 mb-1">Longitude</label>
                     <input type="text" name="longitude" value={formData.longitude} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-maroon" placeholder="83.0107" />
                   </div>
                 </div>
@@ -511,9 +511,9 @@ export default function EditStaff() {
 
                 {formData.documentUrl && (
                   <div className="mt-4 flex justify-center">
-                    <div className="relative inline-block bg-gold/10 p-2 rounded-xl border border-gold/20 dark:border-slate-700">
+                    <div className="relative inline-block bg-gold/10 p-2 rounded-xl border border-gold/20">
                       {formData.documentUrl.includes('/raw/') || formData.documentUrl.toLowerCase().endsWith('.pdf') ? (
-                        <span className="text-xs font-bold text-maroon dark:text-gold line-clamp-1 max-w-[120px]">Document Uploaded</span>
+                        <span className="text-xs font-bold text-maroon line-clamp-1 max-w-[120px]">Document Uploaded</span>
                       ) : (
                         <img 
                           src={formData.documentUrl} 

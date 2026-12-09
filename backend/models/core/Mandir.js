@@ -82,8 +82,10 @@ const mandirSchema = new mongoose.Schema({
   }],
   mandirSetuTip: { type: String, trim: true },
   religiousImportance: { type: String, trim: true },
+  placementOnTop: { type: Boolean, default: false },
 }, { timestamps: true });
 
+mandirSchema.index({ placementOnTop: -1, createdAt: -1 });
 mandirSchema.index({ dham: 1 });
 mandirSchema.index({ status: 1 });
 mandirSchema.index({ 'location.city': 1 });

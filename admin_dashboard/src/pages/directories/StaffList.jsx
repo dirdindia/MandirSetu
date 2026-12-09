@@ -30,8 +30,7 @@ export default function StaffList() {
         icon: 'error',
         title: 'Error',
         text: 'Failed to load Staff list',
-        confirmButtonColor: '#3b82f6'
-      });
+});
     } finally {
       setLoading(false);
     }
@@ -129,9 +128,8 @@ export default function StaffList() {
       text: "You won't be able to revert this! The staff member and their login access will be deleted.",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, delete it!'
+confirmButtonText: 'Yes, delete it!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     });
 
     if (result.isConfirmed) {
@@ -151,9 +149,8 @@ export default function StaffList() {
       text: "This will grant the user active access to their assigned portal.",
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#22c55e',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, approve!'
+confirmButtonText: 'Yes, approve!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm', cancelButton: 'ms-swal-cancel' }
     });
 
     if (result.isConfirmed) {
@@ -189,7 +186,7 @@ export default function StaffList() {
                 <th className="p-4 text-center">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
                   <td colSpan="5" className="p-8 text-center text-gold">Loading staff...</td>
@@ -205,14 +202,14 @@ export default function StaffList() {
                       {person.media?.profilePic ? (
                         <img src={person.media.profilePic} alt="" className="w-8 h-8 rounded-full object-cover" />
                       ) : (
-                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-maroon-darker/60">
+                        <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-maroon-darker/60">
                           <User size={16} />
                         </div>
                       )}
                       {person.name}
                     </td>
                     <td className="p-4 text-maroon-darker/70">
-                      <span className="bg-gold/20 text-maroon dark:text-gold px-2 py-1 rounded-md text-xs font-semibold">
+                      <span className="bg-gold/20 text-maroon px-2 py-1 rounded-md text-xs font-semibold">
                         {person.employment?.role}
                       </span>
                     </td>

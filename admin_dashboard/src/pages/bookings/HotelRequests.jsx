@@ -81,9 +81,8 @@ export default function HotelRequests() {
       text: `Do you want to mark this booking as ${status}?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#791916',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, update it!'
+      confirmButtonText: 'Yes, update it!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm', cancelButton: 'ms-swal-cancel' }
     });
     
     if (!result.isConfirmed) return;

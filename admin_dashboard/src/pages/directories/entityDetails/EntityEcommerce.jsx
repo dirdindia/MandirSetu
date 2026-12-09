@@ -65,7 +65,7 @@ export default function EntityEcommerce() {
                   Visibility: {item.isVisible ? 'Visible' : 'Hidden'}
                 </div>
                 {item.onboardedBy && (
-                  <div className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                  <div className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-600">
                     Onboarded by: {item.onboardedBy.name}
                   </div>
                 )}
@@ -82,7 +82,7 @@ export default function EntityEcommerce() {
       <li key={product._id} className="p-4 sm:p-5 hover:bg-premium hover:bg-gold/10/30 transition-colors border-b border-gold/10/60 last:border-0">
         <div className="flex justify-between items-center gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center text-slate-400 shrink-0 border border-gold/20 dark:border-slate-700">
+            <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center text-slate-400 shrink-0 border border-gold/20">
                 {product.displayImage ? (
                   <img src={product.displayImage} alt={product.name} className="w-full h-full object-cover rounded-xl" />
                 ) : (
@@ -112,7 +112,7 @@ export default function EntityEcommerce() {
                   Visibility: {product.isVisible ? 'Visible' : 'Hidden'}
                 </div>
                 {product.onboardedBy && (
-                  <div className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                  <div className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-600">
                     Onboarded by: {product.onboardedBy.name}
                   </div>
                 )}
@@ -126,11 +126,11 @@ export default function EntityEcommerce() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Processing': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
-      case 'Shipped': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      case 'Delivered': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
-      case 'Cancelled': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-      default: return 'bg-slate-100 text-maroon-darker /30 dark:text-slate-400';
+      case 'Processing': return 'bg-blue-100 text-blue-700';
+      case 'Shipped': return 'bg-amber-100 text-amber-700';
+      case 'Delivered': return 'bg-green-100 text-green-700';
+      case 'Cancelled': return 'bg-red-100 text-red-700';
+      default: return 'bg-slate-100 text-maroon-darker /30';
     }
   };
 
@@ -229,7 +229,7 @@ export default function EntityEcommerce() {
               <p className="font-bold text-maroon-darker">₹{order.totalAmount}</p>
               <button 
                 onClick={() => handleDownloadInvoice(order)}
-                className="text-maroon hover:bg-orange-50 dark:hover:bg-orange-900/20 p-1.5 rounded-lg transition-colors cursor-pointer"
+                className="text-maroon hover:bg-orange-50 p-1.5 rounded-lg transition-colors cursor-pointer"
                 title="Download Invoice"
               >
                 <Download size={18} />
@@ -252,19 +252,19 @@ export default function EntityEcommerce() {
         <div className="flex gap-2 shrink-0">
             <button 
               onClick={() => handleTabChange('categories')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'categories' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10 dark:text-slate-400'}`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'categories' ? 'bg-blue-50 text-blue-600' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10'}`}
             >
               Categories
             </button>
             <button 
               onClick={() => handleTabChange('products')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'products' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10 dark:text-slate-400'}`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'products' ? 'bg-blue-50 text-blue-600' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10'}`}
             >
               Products
             </button>
             <button 
               onClick={() => handleTabChange('orders')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'orders' ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10 dark:text-slate-400'}`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeSubTab === 'orders' ? 'bg-blue-50 text-blue-600' : 'hover:bg-premium text-maroon-darker/70 hover:bg-gold/10'}`}
             >
               Orders
             </button>
@@ -298,7 +298,7 @@ export default function EntityEcommerce() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1 || isLoading}
-              className="p-1.5 rounded-lg border border-gold/20 dark:border-slate-700 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-gold/20 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
@@ -308,7 +308,7 @@ export default function EntityEcommerce() {
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages || isLoading}
-              className="p-1.5 rounded-lg border border-gold/20 dark:border-slate-700 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-gold/20 text-maroon-darker/60 hover:bg-slate-100 hover:bg-gold/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={18} />
             </button>

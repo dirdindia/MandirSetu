@@ -118,8 +118,8 @@ export default function Announcements() {
       text: 'This announcement will be permanently removed.',
       showCancelButton: true,
       confirmButtonText: 'Yes, Delete',
-      confirmButtonColor: '#791916',
-    });
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
+});
 
     if (!confirm.isConfirmed) return;
 

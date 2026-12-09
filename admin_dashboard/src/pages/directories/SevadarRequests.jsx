@@ -41,9 +41,8 @@ export default function SevadarRequests() {
       text: "This user will become an active Sevadar.",
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#22c55e',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, approve!'
+      confirmButtonText: 'Yes, approve!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm', cancelButton: 'ms-swal-cancel' }
     });
 
     if (result.isConfirmed) {
@@ -63,9 +62,8 @@ export default function SevadarRequests() {
       text: "This will permanently delete this application request.",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#94a3b8',
-      confirmButtonText: 'Yes, reject & delete!'
+      confirmButtonText: 'Yes, reject & delete!',
+      customClass: { popup: 'ms-swal-popup', confirmButton: 'ms-swal-confirm-danger', cancelButton: 'ms-swal-cancel' }
     });
 
     if (result.isConfirmed) {

@@ -165,7 +165,7 @@ export default function OnboardLocalVendor() {
           { num: 4, icon: <Phone size={18} />, label: 'Contact' }
         ].map((s) => (
           <div key={s.num} onClick={() => setStep(s.num)} className="flex flex-col items-center gap-2 cursor-pointer group hover:scale-105 transition-transform z-10">
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400  dark:border-slate-900 group-hover:border-gold/30'}`}>
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-4 transition-colors ${step >= s.num ? 'bg-maroon border-gold/20 text-white' : 'bg-slate-100 border-white text-slate-400 group-hover:border-gold/30'}`}>
               {s.icon}
             </div>
             <span className={`text-xs font-bold transition-colors ${step >= s.num ? 'text-maroon' : 'text-maroon-darker/40 group-hover:text-maroon'}`}>{s.label}</span>

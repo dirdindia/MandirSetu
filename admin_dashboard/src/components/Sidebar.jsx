@@ -91,11 +91,22 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
 
       {/* Sidebar Container */}
       <div 
-        className={`fixed lg:static inset-y-0 left-0 bg-premium border-r border-gold/20 text-maroon-darker/70 transform transition-all duration-300 ease-in-out z-30 flex flex-col font-sans
+        className={`fixed lg:relative inset-y-0 left-0 bg-premium border-r border-gold/20 text-maroon-darker/70 transform transition-all duration-300 ease-in-out z-30 flex flex-col font-sans
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
         ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
-        <div className={`flex items-center h-16 px-4 border-b border-gold/20 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+        {/* Toggle Collapse Button pinned to Sidebar Border (Desktop Only) */}
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="hidden lg:flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gold/35 hover:border-maroon text-maroon-darker/70 hover:text-maroon transition-all shadow-md cursor-pointer absolute -right-3.5 top-16 -translate-y-1/2 z-40"
+        >
+          {isCollapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        </button>
+
+        <div className={`flex items-center h-16 px-4 border-b border-gold/20 shrink-0 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
           {!isCollapsed ? (
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white border border-gold/30 flex items-center justify-center shadow-sm p-1 shrink-0">
@@ -116,17 +127,7 @@ export default function Sidebar({ isOpen, toggleSidebar, isCollapsed, toggleColl
           </button>
         </div>
 
-        {/* Toggle Collapse Button (Desktop Only) */}
-        <div className="hidden lg:flex items-center justify-end p-3">
-          <button 
-            onClick={toggleCollapse} 
-            className="p-1.5 rounded-lg bg-white border border-gold/20 hover:bg-gold/10 text-maroon-darker/50 hover:text-maroon transition-all shadow-sm"
-          >
-            {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-          </button>
-        </div>
-
-        <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto overflow-x-hidden">
+        <nav className="flex-1 px-3 pt-3 pb-4 space-y-1.5 overflow-y-auto overflow-x-hidden no-scrollbar">
           {menuItems.map((item) => {
             // Check if any sub-item is active
             const isSubItemActive = item.subItems?.some(sub => location.pathname.startsWith(sub.path));

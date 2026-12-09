@@ -12,7 +12,7 @@ export const createMandir = async (req, res) => {
       category, affiliationType, dham, schedule, howToReach,
       bestTimeToVisit, placesToVisitNear, majorFestivals,
       mandirSetuTip, religiousImportance,
-      aartiTimings, visitorInformation, darshanTimings
+      aartiTimings, visitorInformation, darshanTimings, placementOnTop
     } = req.body;
 
     // Joi validation
@@ -52,6 +52,7 @@ export const createMandir = async (req, res) => {
       aartiTimings,
       visitorInformation,
       darshanTimings,
+      placementOnTop: Boolean(placementOnTop),
       geolocation: {
         latitude,
         longitude
@@ -99,7 +100,7 @@ export const getMandirs = async (req, res) => {
     }
 
     const totalItems = await Mandir.countDocuments(filter);
-    const mandirs = await Mandir.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
+    const mandirs = await Mandir.find(filter).sort({ placementOnTop: -1, createdAt: -1 }).skip(skip).limit(limit);
 
     res.status(200).json({
       data: mandirs,
@@ -135,7 +136,7 @@ export const updateMandir = async (req, res) => {
       category, affiliationType, dham, schedule, howToReach,
       bestTimeToVisit, placesToVisitNear, majorFestivals,
       mandirSetuTip, religiousImportance,
-      aartiTimings, visitorInformation, darshanTimings
+      aartiTimings, visitorInformation, darshanTimings, placementOnTop
     } = req.body;
 
     const { error } = mandirDhamValidationSchema.validate(req.body);
@@ -156,6 +157,7 @@ export const updateMandir = async (req, res) => {
         bestTimeToVisit, placesToVisitNear, majorFestivals,
         mandirSetuTip, religiousImportance,
         aartiTimings, visitorInformation, darshanTimings,
+        placementOnTop: Boolean(placementOnTop),
         geolocation: { latitude, longitude }
       },
       { new: true }
