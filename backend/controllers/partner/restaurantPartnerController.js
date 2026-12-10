@@ -1,5 +1,6 @@
 import Restaurant from '../../models/directories/Restaurant.js';
 import Dish from '../../models/directories/Dish.js';
+import restaurantBooking from '../../models/directories/RestaurantBooking.js';
 
 // Get restaurant profile for the logged in partner
 export const getMyrestaurantProfile = async (req, res) => {
@@ -100,8 +101,6 @@ export const deletedish = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
-
-import restaurantBooking from '../../models/directories/restaurantBooking.js';
 
 // Get all bookings for the partner's restaurant
 export const getPartnerBookings = async (req, res) => {

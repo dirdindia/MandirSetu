@@ -1,9 +1,10 @@
-import restaurantBooking from '../../models/directories/restaurantBooking.js';
+import restaurantBooking from '../../models/directories/RestaurantBooking.js';
 import User from '../../models/users/User.js';
 import Restaurant from '../../models/directories/Restaurant.js';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
+
 dotenv.config();
 
 const razorpay = new Razorpay({
