@@ -1,12 +1,59 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import api from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
+import Select from 'react-select';
+import { State, City } from 'country-state-city';
 import { 
   Landmark, MapPin, Phone, Image as ImageIcon, 
   ChevronRight, ChevronLeft, Save, Map, UploadCloud, Loader2, Search, X
 } from 'lucide-react';
 import OpenLocationCode from 'open-location-code';
 import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
+
+const MANUAL_CITY_VALUE = '__MANUAL__';
+
+const locationSelectStyles = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: '50px',
+    borderRadius: '0.75rem',
+    backgroundColor: '#fdfbf7',
+    borderColor: state.isFocused ? '#791916' : 'rgba(212, 175, 55, 0.3)',
+    boxShadow: state.isFocused ? '0 0 0 2px #791916' : 'none',
+    '&:hover': {
+      borderColor: state.isFocused ? '#791916' : 'rgba(212, 175, 55, 0.5)',
+    },
+    paddingLeft: '0.35rem',
+    cursor: 'pointer',
+  }),
+  menu: (base) => ({
+    ...base,
+    borderRadius: '0.75rem',
+    overflow: 'hidden',
+    zIndex: 60,
+    border: '1px solid rgba(212, 175, 55, 0.25)',
+    boxShadow: '0 10px 25px -5px rgba(58, 13, 10, 0.12)',
+  }),
+  option: (base, state) => ({
+    ...base,
+    backgroundColor: state.isSelected
+      ? '#791916'
+      : state.isFocused
+      ? 'rgba(212, 175, 55, 0.15)'
+      : 'transparent',
+    color: state.isSelected ? '#ffffff' : '#3a0d0a',
+    fontWeight: state.data?.value === MANUAL_CITY_VALUE ? '700' : '500',
+    cursor: 'pointer',
+  }),
+  singleValue: (base) => ({
+    ...base,
+    color: '#3a0d0a',
+  }),
+  placeholder: (base) => ({
+    ...base,
+    color: 'rgba(58, 13, 10, 0.45)',
+  }),
+};
 
 const createInitialFormData = () => ({
   name: '',
@@ -47,6 +94,8 @@ export default function OnboardMandir() {
   const [quickLocationInput, setQuickLocationInput] = useState("");
   const [fetchedLocationDetails, setFetchedLocationDetails] = useState(null);
   const [dhams, setDhams] = useState([]);
+  const [isManualCity, setIsManualCity] = useState(false);
+  const [citySearchInput, setCitySearchInput] = useState("");
 
   React.useEffect(() => {
     const fetchDhams = async () => {
@@ -61,6 +110,134 @@ export default function OnboardMandir() {
   }, []);
 
   const [formData, setFormData] = useState(createInitialFormData);
+
+  const indiaStates = useMemo(
+    () => [...State.getStatesOfCountry('IN')].sort((a, b) => a.name.localeCompare(b.name)),
+    []
+  );
+
+  const stateOptions = useMemo(
+    () => indiaStates.map((s) => ({ value: s.name, label: s.name, isoCode: s.isoCode })),
+    [indiaStates]
+  );
+
+  const matchedState = useMemo(
+    () => indiaStates.find((s) => s.name.toLowerCase() === formData.state.trim().toLowerCase()) || null,
+    [indiaStates, formData.state]
+  );
+
+  const stateCities = useMemo(() => {
+    if (!matchedState) return [];
+    const raw = City.getCitiesOfState('IN', matchedState.isoCode);
+    return Array.from(new Set(raw.map((c) => c.name))).sort((a, b) => a.localeCompare(b));
+  }, [matchedState]);
+
+  const allIndiaCityOptions = useMemo(() => {
+    const stateByCode = Object.fromEntries(indiaStates.map((s) => [s.isoCode, s.name]));
+    const seen = new Set();
+    const list = [];
+    for (const c of City.getCitiesOfCountry('IN')) {
+      const key = `${c.name.toLowerCase()}__${c.stateCode}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const stateName = stateByCode[c.stateCode] || '';
+      list.push({
+        value: c.name,
+        label: stateName ? `${c.name} (${stateName})` : c.name,
+        cityName: c.name,
+        stateName,
+      });
+    }
+    return list.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  }, [indiaStates]);
+
+  const cityOptions = useMemo(() => {
+    const manualOption = {
+      value: MANUAL_CITY_VALUE,
+      label: '✏️ Enter City Manually (Not in list)',
+    };
+
+    if (matchedState) {
+      return [
+        manualOption,
+        ...stateCities.map((cityName) => ({
+          value: cityName,
+          label: cityName,
+          cityName,
+          stateName: matchedState.name,
+        })),
+      ];
+    }
+
+    const query = citySearchInput.trim().toLowerCase();
+    if (query.length >= 2) {
+      const matches = allIndiaCityOptions
+        .filter((opt) => opt.cityName.toLowerCase().includes(query))
+        .slice(0, 80);
+      return [manualOption, ...matches];
+    }
+
+    return [manualOption];
+  }, [matchedState, stateCities, citySearchInput, allIndiaCityOptions]);
+
+  const selectedStateOption = useMemo(() => {
+    if (!formData.state.trim()) return null;
+    return (
+      stateOptions.find((o) => o.value.toLowerCase() === formData.state.trim().toLowerCase()) || {
+        value: formData.state,
+        label: formData.state,
+      }
+    );
+  }, [formData.state, stateOptions]);
+
+  const selectedCityOption = useMemo(() => {
+    if (isManualCity || !formData.city.trim()) return null;
+    return { value: formData.city, label: formData.city };
+  }, [formData.city, isManualCity]);
+
+  const handleStateSelect = (option) => {
+    const nextState = option ? option.value : '';
+    setFormData((prev) => {
+      if (!nextState) {
+        return { ...prev, state: '', city: isManualCity ? prev.city : '' };
+      }
+      const nextMatchedState = indiaStates.find(
+        (s) => s.name.toLowerCase() === nextState.toLowerCase()
+      );
+      const validCities = nextMatchedState
+        ? new Set(City.getCitiesOfState('IN', nextMatchedState.isoCode).map((c) => c.name.toLowerCase()))
+        : new Set();
+      const keepCity = isManualCity || (prev.city && validCities.has(prev.city.trim().toLowerCase()));
+      return {
+        ...prev,
+        state: nextState,
+        city: keepCity ? prev.city : '',
+      };
+    });
+  };
+
+  const handleCitySelect = (option) => {
+    if (!option) {
+      setFormData((prev) => ({ ...prev, city: '' }));
+      return;
+    }
+    if (option.value === MANUAL_CITY_VALUE) {
+      const typed = citySearchInput.trim();
+      setIsManualCity(true);
+      setCitySearchInput('');
+      if (typed) {
+        setFormData((prev) => ({ ...prev, city: typed }));
+      }
+      return;
+    }
+    setIsManualCity(false);
+    setCitySearchInput('');
+    setFormData((prev) => ({
+      ...prev,
+      city: option.cityName || option.value,
+      state: prev.state || option.stateName || '',
+    }));
+  };
 
   const handleArrayChange = (field, index, value) => {
     const newArray = [...formData[field]];
@@ -193,10 +370,35 @@ export default function OnboardMandir() {
 
       const addressDetails = data.address || {};
       const fullAddress = data.display_name || '';
-      const city = addressDetails.city || addressDetails.town || addressDetails.village || addressDetails.county || '';
-      const state = addressDetails.state || '';
+      const rawCity = addressDetails.city || addressDetails.town || addressDetails.village || addressDetails.county || '';
+      const rawState = addressDetails.state || '';
       const pincode = addressDetails.postcode || '';
 
+      const normalizedStateQuery = rawState.replace(/^nct of\s+/i, '').trim().toLowerCase();
+      const matchedStateEntry = indiaStates.find(
+        (s) => s.name.toLowerCase() === normalizedStateQuery || s.name.toLowerCase() === rawState.trim().toLowerCase()
+      );
+      const state = matchedStateEntry ? matchedStateEntry.name : rawState;
+
+      let city = rawCity;
+      let shouldUseManualCity = false;
+      if (rawCity) {
+        if (matchedStateEntry) {
+          const matchedCityEntry = City.getCitiesOfState('IN', matchedStateEntry.isoCode).find(
+            (c) => c.name.toLowerCase() === rawCity.trim().toLowerCase()
+          );
+          if (matchedCityEntry) {
+            city = matchedCityEntry.name;
+          } else {
+            shouldUseManualCity = true;
+          }
+        } else {
+          shouldUseManualCity = true;
+        }
+      }
+
+      setIsManualCity(shouldUseManualCity);
+      setCitySearchInput('');
       setFormData(prev => ({
         ...prev,
         latitude: lat.toString(),
@@ -305,6 +507,10 @@ export default function OnboardMandir() {
       
       // Reset form
       setFormData(createInitialFormData());
+      setIsManualCity(false);
+      setCitySearchInput('');
+      setFetchedLocationDetails(null);
+      setQuickLocationInput('');
       setStep(1);
     } catch (err) {
       Swal.fire({
@@ -628,12 +834,69 @@ export default function OnboardMandir() {
                 <input type="text" name="address" value={formData.address} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="Street address, locality..." />
               </div>
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">City *</label>
-                <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Varanasi" />
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
+                <Select
+                  options={stateOptions}
+                  value={selectedStateOption}
+                  onChange={handleStateSelect}
+                  isClearable
+                  isSearchable
+                  placeholder="Select State..."
+                  className="text-sm"
+                  classNamePrefix="select"
+                  styles={locationSelectStyles}
+                  menuPosition="fixed"
+                />
               </div>
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
-                <input type="text" name="state" value={formData.state} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Uttar Pradesh" />
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-bold text-maroon-darker/80">City *</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsManualCity((prev) => !prev);
+                      setCitySearchInput('');
+                    }}
+                    className="text-xs font-bold text-maroon hover:underline cursor-pointer"
+                  >
+                    {isManualCity ? 'Select from list' : 'Enter manually'}
+                  </button>
+                </div>
+                {isManualCity ? (
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none"
+                    placeholder="Enter city / town / village..."
+                  />
+                ) : (
+                  <Select
+                    options={cityOptions}
+                    value={selectedCityOption}
+                    onChange={handleCitySelect}
+                    inputValue={citySearchInput}
+                    onInputChange={(val, actionMeta) => {
+                      if (actionMeta.action === 'input-change') {
+                        setCitySearchInput(val);
+                      }
+                    }}
+                    filterOption={(option, rawInput) => {
+                      if (option.value === MANUAL_CITY_VALUE) return true;
+                      const q = rawInput.trim().toLowerCase();
+                      if (!q) return true;
+                      return option.label.toLowerCase().includes(q);
+                    }}
+                    isClearable
+                    isSearchable
+                    placeholder={matchedState ? 'Select City...' : 'Select state first or type city...'}
+                    className="text-sm"
+                    classNamePrefix="select"
+                    styles={locationSelectStyles}
+                    menuPosition="fixed"
+                  />
+                )}
               </div>
               <div>
                 <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Pincode *</label>

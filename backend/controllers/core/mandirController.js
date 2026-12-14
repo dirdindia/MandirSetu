@@ -78,26 +78,43 @@ export const createMandir = async (req, res) => {
   }
 };
 
+const escapeRegex = (val) => val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const buildMandirFilter = (query) => {
+  const filter = {};
+  if (query.sect && query.sect !== 'all') {
+    filter.category = query.sect;
+  }
+  if (query.dham) {
+    filter.dham = query.dham;
+  }
+  if (query.independent === 'true') {
+    filter.$or = [
+      { affiliationType: 'individual' },
+      { affiliationType: { $exists: false } },
+      { dham: { $exists: false } }
+    ];
+  }
+  if (query.state) {
+    filter['location.state'] = {
+      $regex: new RegExp(`^\\s*${escapeRegex(query.state.trim())}\\s*$`, 'i')
+    };
+  }
+  if (query.city) {
+    filter['location.city'] = {
+      $regex: new RegExp(`^\\s*${escapeRegex(query.city.trim())}\\s*$`, 'i')
+    };
+  }
+  return filter;
+};
+
 export const getMandirs = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    const filter = {};
-    if (req.query.sect) {
-      filter.category = req.query.sect;
-    }
-    if (req.query.dham) {
-      filter.dham = req.query.dham;
-    }
-    if (req.query.independent === 'true') {
-      filter.$or = [
-        { affiliationType: 'individual' },
-        { affiliationType: { $exists: false } },
-        { dham: { $exists: false } }
-      ];
-    }
+    const filter = buildMandirFilter(req.query);
 
     const totalItems = await Mandir.countDocuments(filter);
     const mandirs = await Mandir.find(filter).sort({ placementOnTop: -1, createdAt: -1 }).skip(skip).limit(limit);
@@ -108,6 +125,71 @@ export const getMandirs = async (req, res) => {
       totalPages: Math.ceil(totalItems / limit),
       currentPage: page
     });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+/**
+ * Aggregate distinct states and their corresponding cities from Mandir documents.
+ */
+export const getMandirLocations = async (req, res) => {
+  try {
+    const matchStage = buildMandirFilter({
+      sect: req.query.sect,
+      dham: req.query.dham,
+      independent: req.query.independent
+    });
+
+    const pipeline = [
+      ...(Object.keys(matchStage).length ? [{ $match: matchStage }] : []),
+      {
+        $project: {
+          stateRaw: { $trim: { input: { $ifNull: ['$location.state', ''] } } },
+          cityRaw: { $trim: { input: { $ifNull: ['$location.city', ''] } } }
+        }
+      },
+      {
+        $match: {
+          $or: [{ stateRaw: { $ne: '' } }, { cityRaw: { $ne: '' } }]
+        }
+      },
+      {
+        $group: {
+          _id: { $toLower: '$stateRaw' },
+          state: { $first: '$stateRaw' },
+          cities: { $addToSet: '$cityRaw' }
+        }
+      },
+      { $sort: { state: 1 } }
+    ];
+
+    const aggregated = await Mandir.aggregate(pipeline);
+    const allCityMap = new Map();
+    const states = [];
+
+    for (const row of aggregated) {
+      const cityMap = new Map();
+      for (const rawCity of row.cities || []) {
+        const trimmed = (rawCity || '').trim();
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        if (!cityMap.has(key)) cityMap.set(key, trimmed);
+        if (!allCityMap.has(key)) allCityMap.set(key, trimmed);
+      }
+
+      if (row.state) {
+        states.push({
+          state: row.state,
+          cities: Array.from(cityMap.values()).sort((a, b) => a.localeCompare(b))
+        });
+      }
+    }
+
+    states.sort((a, b) => a.state.localeCompare(b.state));
+    const allCities = Array.from(allCityMap.values()).sort((a, b) => a.localeCompare(b));
+
+    res.status(200).json({ states, allCities });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { computePanchanga } from 'vedic-panchanga';
-import { State, City } from 'country-state-city';
 import ApplySevadarModal from '../../components/ApplySevadarModal';
 import api from '../../api';
 
@@ -28,6 +27,7 @@ export default function Home() {
   }, [isInitialLoading]);
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [locationGroups, setLocationGroups] = useState({ states: [], allCities: [] });
   const [temples, setTemples] = useState([]);
   const [loadingTemples, setLoadingTemples] = useState(true);
   const [dhams, setDhams] = useState([]);
@@ -62,35 +62,40 @@ export default function Home() {
     { id: 'other', label: 'Other Temple', icon: '🛕' }
   ];
 
-  const indiaStates = useMemo(
-    () => [...State.getStatesOfCountry('IN')].sort((a, b) => a.name.localeCompare(b.name)),
-    []
-  );
-
   const statesList = useMemo(
-    () => ['All', ...indiaStates.map((s) => s.name)],
-    [indiaStates]
+    () => ['All', ...locationGroups.states.map((item) => item.state)],
+    [locationGroups.states]
   );
 
   const citiesList = useMemo(() => {
-    const matchedState = selectedState
-      ? indiaStates.find((s) => s.name.toLowerCase() === selectedState.toLowerCase())
-      : null;
-
-    const rawCities = matchedState
-      ? City.getCitiesOfState('IN', matchedState.isoCode)
-      : City.getCitiesOfCountry('IN');
-
-    const uniqueNames = Array.from(new Set(rawCities.map((c) => c.name))).sort((a, b) =>
-      a.localeCompare(b)
+    if (!selectedState) {
+      return ['All', ...locationGroups.allCities];
+    }
+    const matchedState = locationGroups.states.find(
+      (item) => item.state.toLowerCase() === selectedState.toLowerCase()
     );
-    return ['All', ...uniqueNames];
-  }, [indiaStates, selectedState]);
+    return ['All', ...(matchedState?.cities || [])];
+  }, [locationGroups, selectedState]);
 
   const handleStateChange = (nextState) => {
     setSelectedState(nextState);
     setSelectedCity('');
   };
+
+  useEffect(() => {
+    const fetchMandirLocations = async () => {
+      try {
+        const res = await api.get('/mandirs/locations?independent=true');
+        setLocationGroups({
+          states: Array.isArray(res.data?.states) ? res.data.states : [],
+          allCities: Array.isArray(res.data?.allCities) ? res.data.allCities : [],
+        });
+      } catch (err) {
+        console.error('Failed to fetch mandir locations', err);
+      }
+    };
+    fetchMandirLocations();
+  }, []);
 
   useEffect(() => {
     const introTimer = setTimeout(() => {
@@ -111,10 +116,14 @@ export default function Home() {
     const fetchTemples = async () => {
       try {
         setLoadingTemples(true);
-        const url = selectedSect === 'all'
-          ? '/mandirs?independent=true&limit=60'
-          : `/mandirs?sect=${selectedSect}&independent=true&limit=60`;
-        const res = await api.get(url);
+        const params = new URLSearchParams({
+          independent: 'true',
+          limit: '60',
+        });
+        if (selectedSect !== 'all') params.set('sect', selectedSect);
+        if (selectedState) params.set('state', selectedState);
+        if (selectedCity) params.set('city', selectedCity);
+        const res = await api.get(`/mandirs?${params.toString()}`);
         const data = res.data;
         if (Array.isArray(data)) setTemples(data);
         else if (data.data) setTemples(data.data);
@@ -144,7 +153,7 @@ export default function Home() {
 
     fetchTemples();
     // fetchDhams();
-  }, [selectedSect]);
+  }, [selectedSect, selectedState, selectedCity]);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -367,10 +376,10 @@ export default function Home() {
       (t.mainDeity || '').toLowerCase().includes(query);
 
     const matchesState =
-      !selectedState || (t.location?.state || '').toLowerCase() === selectedState.toLowerCase();
+      !selectedState || (t.location?.state || '').trim().toLowerCase() === selectedState.trim().toLowerCase();
 
     const matchesCity =
-      !selectedCity || (t.location?.city || '').toLowerCase() === selectedCity.toLowerCase();
+      !selectedCity || (t.location?.city || '').trim().toLowerCase() === selectedCity.trim().toLowerCase();
 
     return matchesQuery && matchesState && matchesCity;
   });
