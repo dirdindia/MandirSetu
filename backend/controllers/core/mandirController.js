@@ -2,6 +2,21 @@ import Mandir from '../../models/core/Mandir.js';
 import { createNotification } from '../../controllers/system/notificationController.js';
 import { mandirDhamValidationSchema } from '../../validation/directoryValidation.js';
 
+const escapeRegex = (val) => val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeMandirName = (name) => (name || '').trim().replace(/\s+/g, ' ');
+
+const findDuplicateMandirByName = async (name, excludeId = null) => {
+  const normalized = normalizeMandirName(name);
+  if (!normalized) return null;
+  const pattern = normalized.split(' ').map(escapeRegex).join('\\s+');
+  const query = { name: { $regex: new RegExp(`^\\s*${pattern}\\s*$`, 'i') } };
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+  return Mandir.findOne(query).select('_id name');
+};
+
 export const createMandir = async (req, res) => {
   try {
     const { 
@@ -21,8 +36,16 @@ export const createMandir = async (req, res) => {
       return res.status(400).json({ message: error.details[0].message });
     }
 
+    const normalizedName = normalizeMandirName(name);
+    const existingMandir = await findDuplicateMandirByName(normalizedName);
+    if (existingMandir) {
+      return res.status(409).json({
+        message: `A mandir with the name "${existingMandir.name}" already exists.`
+      });
+    }
+
     const newMandir = new Mandir({
-      name,
+      name: normalizedName,
       establishedYear,
       mainDeity,
       category,
@@ -77,8 +100,6 @@ export const createMandir = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-const escapeRegex = (val) => val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const buildMandirFilter = (query) => {
   const filter = {};
@@ -226,10 +247,18 @@ export const updateMandir = async (req, res) => {
       return res.status(400).json({ message: error.details[0].message });
     }
 
+    const normalizedName = normalizeMandirName(name);
+    const existingMandir = await findDuplicateMandirByName(normalizedName, id);
+    if (existingMandir) {
+      return res.status(409).json({
+        message: `A mandir with the name "${existingMandir.name}" already exists.`
+      });
+    }
+
     const updatedMandir = await Mandir.findByIdAndUpdate(
       id,
       {
-        name, establishedYear, mainDeity, category, 
+        name: normalizedName, establishedYear, mainDeity, category, 
         affiliationType: affiliationType || 'individual',
         dham: affiliationType === 'dham' ? dham : undefined,
         description, schedule, howToReach,

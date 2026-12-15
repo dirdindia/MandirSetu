@@ -52,8 +52,8 @@ export default function Contact() {
                   📞
                 </div>
                 <div>
-                  <p className="text-xs text-gold uppercase tracking-wider font-bold mb-1">Toll-Free Yatra Helpline</p>
-                  <p className="text-xl font-serif tracking-wide">1800-309-8800</p>
+                  <p className="text-xs text-gold uppercase tracking-wider font-bold mb-1">Call Us</p>
+                  <p className="text-xl font-serif tracking-wide">+91 9122703111</p>
                 </div>
               </motion.div>
 
@@ -64,7 +64,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <p className="text-xs text-gold uppercase tracking-wider font-bold mb-1">Support Email</p>
-                  <p className="text-xl font-serif tracking-wide">support@mandirsetu.org</p>
+                  <p className="text-xl font-serif tracking-wide">dird.india@gmail.com</p>
                 </div>
               </motion.div>
 
@@ -75,7 +75,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <p className="text-xs text-gold uppercase tracking-wider font-bold mb-1">Headquarters</p>
-                  <p className="text-lg font-serif tracking-wide">Sector-5, Haridwar, Uttarakhand</p>
+                  <p className="text-lg font-serif tracking-wide">Ranchi, Jharkhand 834008</p>
                 </div>
               </motion.div>
             </div>
