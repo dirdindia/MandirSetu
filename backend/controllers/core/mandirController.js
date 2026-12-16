@@ -21,7 +21,7 @@ export const createMandir = async (req, res) => {
   try {
     const { 
       name, establishedYear, mainDeity, description, 
-      address, city, state, pincode, 
+      country, address, city, state, pincode, 
       phone, email, website,
       profilePic, gallery, latitude, longitude,
       category, affiliationType, dham, schedule, howToReach,
@@ -55,6 +55,7 @@ export const createMandir = async (req, res) => {
       schedule,
       howToReach,
       location: {
+        country: (country || 'India').trim(),
         address,
         city,
         state,
@@ -103,6 +104,8 @@ export const createMandir = async (req, res) => {
 
 const buildMandirFilter = (query) => {
   const filter = {};
+  const andConditions = [];
+
   if (query.sect && query.sect !== 'all') {
     filter.category = query.sect;
   }
@@ -110,11 +113,29 @@ const buildMandirFilter = (query) => {
     filter.dham = query.dham;
   }
   if (query.independent === 'true') {
-    filter.$or = [
-      { affiliationType: 'individual' },
-      { affiliationType: { $exists: false } },
-      { dham: { $exists: false } }
-    ];
+    andConditions.push({
+      $or: [
+        { affiliationType: 'individual' },
+        { affiliationType: { $exists: false } },
+        { dham: { $exists: false } }
+      ]
+    });
+  }
+  if (query.country) {
+    const trimmedCountry = query.country.trim();
+    if (trimmedCountry.toLowerCase() === 'india') {
+      andConditions.push({
+        $or: [
+          { 'location.country': { $regex: new RegExp('^\\s*india\\s*$', 'i') } },
+          { 'location.country': { $exists: false } },
+          { 'location.country': '' }
+        ]
+      });
+    } else {
+      filter['location.country'] = {
+        $regex: new RegExp(`^\\s*${escapeRegex(trimmedCountry)}\\s*$`, 'i')
+      };
+    }
   }
   if (query.state) {
     filter['location.state'] = {
@@ -126,6 +147,24 @@ const buildMandirFilter = (query) => {
       $regex: new RegExp(`^\\s*${escapeRegex(query.city.trim())}\\s*$`, 'i')
     };
   }
+  if (query.search && query.search.trim()) {
+    const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
+    andConditions.push({
+      $or: [
+        { name: searchRegex },
+        { mainDeity: searchRegex },
+        { 'location.city': searchRegex },
+        { 'location.state': searchRegex },
+        { 'location.country': searchRegex },
+        { 'contact.phone': searchRegex }
+      ]
+    });
+  }
+
+  if (andConditions.length > 0) {
+    filter.$and = andConditions;
+  }
+
   return filter;
 };
 
@@ -152,7 +191,7 @@ export const getMandirs = async (req, res) => {
 };
 
 /**
- * Aggregate distinct states and their corresponding cities from Mandir documents.
+ * Aggregate distinct countries, states, and their corresponding cities from Mandir documents.
  */
 export const getMandirLocations = async (req, res) => {
   try {
@@ -166,6 +205,12 @@ export const getMandirLocations = async (req, res) => {
       ...(Object.keys(matchStage).length ? [{ $match: matchStage }] : []),
       {
         $project: {
+          countryRaw: {
+            $let: {
+              vars: { trimmedCountry: { $trim: { input: { $ifNull: ['$location.country', ''] } } } },
+              in: { $cond: [{ $eq: ['$$trimmedCountry', ''] }, 'India', '$$trimmedCountry'] }
+            }
+          },
           stateRaw: { $trim: { input: { $ifNull: ['$location.state', ''] } } },
           cityRaw: { $trim: { input: { $ifNull: ['$location.city', ''] } } }
         }
@@ -177,40 +222,82 @@ export const getMandirLocations = async (req, res) => {
       },
       {
         $group: {
-          _id: { $toLower: '$stateRaw' },
+          _id: {
+            country: { $toLower: '$countryRaw' },
+            state: { $toLower: '$stateRaw' }
+          },
+          country: { $first: '$countryRaw' },
           state: { $first: '$stateRaw' },
           cities: { $addToSet: '$cityRaw' }
         }
       },
-      { $sort: { state: 1 } }
+      { $sort: { country: 1, state: 1 } }
     ];
 
     const aggregated = await Mandir.aggregate(pipeline);
     const allCityMap = new Map();
-    const states = [];
+    const stateMap = new Map();
+    const countryMap = new Map();
 
     for (const row of aggregated) {
-      const cityMap = new Map();
+      const countryName = (row.country || 'India').trim();
+      const countryKey = countryName.toLowerCase();
+      if (!countryMap.has(countryKey)) {
+        countryMap.set(countryKey, {
+          country: countryName,
+          stateMap: new Map(),
+          cityMap: new Map()
+        });
+      }
+      const countryEntry = countryMap.get(countryKey);
+
+      const cityNames = [];
       for (const rawCity of row.cities || []) {
         const trimmed = (rawCity || '').trim();
         if (!trimmed) continue;
-        const key = trimmed.toLowerCase();
-        if (!cityMap.has(key)) cityMap.set(key, trimmed);
-        if (!allCityMap.has(key)) allCityMap.set(key, trimmed);
+        const cityKey = trimmed.toLowerCase();
+        cityNames.push({ key: cityKey, label: trimmed });
+        if (!allCityMap.has(cityKey)) allCityMap.set(cityKey, trimmed);
+        if (!countryEntry.cityMap.has(cityKey)) countryEntry.cityMap.set(cityKey, trimmed);
       }
 
       if (row.state) {
-        states.push({
-          state: row.state,
-          cities: Array.from(cityMap.values()).sort((a, b) => a.localeCompare(b))
-        });
+        const stateKey = row.state.toLowerCase();
+        if (!stateMap.has(stateKey)) {
+          stateMap.set(stateKey, { state: row.state, cityMap: new Map() });
+        }
+        if (!countryEntry.stateMap.has(stateKey)) {
+          countryEntry.stateMap.set(stateKey, { state: row.state, cityMap: new Map() });
+        }
+
+        const globalStateCities = stateMap.get(stateKey).cityMap;
+        const countryStateCities = countryEntry.stateMap.get(stateKey).cityMap;
+        for (const c of cityNames) {
+          if (!globalStateCities.has(c.key)) globalStateCities.set(c.key, c.label);
+          if (!countryStateCities.has(c.key)) countryStateCities.set(c.key, c.label);
+        }
       }
     }
 
-    states.sort((a, b) => a.state.localeCompare(b.state));
-    const allCities = Array.from(allCityMap.values()).sort((a, b) => a.localeCompare(b));
+    const sortCityValues = (map) => Array.from(map.values()).sort((a, b) => a.localeCompare(b));
 
-    res.status(200).json({ states, allCities });
+    const countries = Array.from(countryMap.values())
+      .map((entry) => ({
+        country: entry.country,
+        states: Array.from(entry.stateMap.values())
+          .map((s) => ({ state: s.state, cities: sortCityValues(s.cityMap) }))
+          .sort((a, b) => a.state.localeCompare(b.state)),
+        allCities: sortCityValues(entry.cityMap)
+      }))
+      .sort((a, b) => a.country.localeCompare(b.country));
+
+    const states = Array.from(stateMap.values())
+      .map((s) => ({ state: s.state, cities: sortCityValues(s.cityMap) }))
+      .sort((a, b) => a.state.localeCompare(b.state));
+
+    const allCities = sortCityValues(allCityMap);
+
+    res.status(200).json({ countries, states, allCities });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -233,7 +320,7 @@ export const updateMandir = async (req, res) => {
     const { id } = req.params;
     const {
       name, establishedYear, mainDeity, description, 
-      address, city, state, pincode, 
+      country, address, city, state, pincode, 
       phone, email, website,
       profilePic, gallery, latitude, longitude,
       category, affiliationType, dham, schedule, howToReach,
@@ -262,7 +349,11 @@ export const updateMandir = async (req, res) => {
         affiliationType: affiliationType || 'individual',
         dham: affiliationType === 'dham' ? dham : undefined,
         description, schedule, howToReach,
-        location: { address, city, state, pincode },
+        'location.address': address,
+        'location.city': city,
+        'location.state': state,
+        'location.pincode': pincode,
+        ...(country !== undefined ? { 'location.country': (country || 'India').trim() } : {}),
         contact: { phone, email, website },
         profilePic, gallery,
         bestTimeToVisit, placesToVisitNear, majorFestivals,

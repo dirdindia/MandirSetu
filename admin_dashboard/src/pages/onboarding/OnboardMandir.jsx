@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import api from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
 import Select from 'react-select';
-import { State, City } from 'country-state-city';
+import { Country, State, City } from 'country-state-city';
 import { 
   Landmark, MapPin, Phone, Image as ImageIcon, 
   ChevronRight, ChevronLeft, Save, Map, UploadCloud, Loader2, Search, X
@@ -11,6 +11,14 @@ import OpenLocationCode from 'open-location-code';
 import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
 
 const MANUAL_CITY_VALUE = '__MANUAL__';
+
+const ASIAN_COUNTRY_CODES = new Set([
+  'AF', 'AM', 'AZ', 'BH', 'BD', 'BT', 'BN', 'KH', 'CN', 'CY',
+  'GE', 'HK', 'IN', 'ID', 'IR', 'IQ', 'IL', 'JP', 'JO', 'KZ',
+  'KW', 'KG', 'LA', 'LB', 'MO', 'MY', 'MV', 'MN', 'MM', 'NP',
+  'KP', 'OM', 'PK', 'PS', 'PH', 'QA', 'SA', 'SG', 'KR', 'LK',
+  'SY', 'TW', 'TJ', 'TH', 'TL', 'TR', 'TM', 'AE', 'UZ', 'VN', 'YE',
+]);
 
 const locationSelectStyles = {
   control: (base, state) => ({
@@ -60,6 +68,7 @@ const createInitialFormData = () => ({
   establishedYear: '',
   mainDeity: '',
   description: '',
+  country: 'India',
   address: '',
   city: '',
   state: '',
@@ -111,32 +120,69 @@ export default function OnboardMandir() {
 
   const [formData, setFormData] = useState(createInitialFormData);
 
-  const indiaStates = useMemo(
-    () => [...State.getStatesOfCountry('IN')].sort((a, b) => a.name.localeCompare(b.name)),
+  const asianCountries = useMemo(
+    () =>
+      Country.getAllCountries()
+        .filter((c) => ASIAN_COUNTRY_CODES.has(c.isoCode))
+        .sort((a, b) => a.name.localeCompare(b.name)),
     []
   );
 
+  const countryOptions = useMemo(
+    () =>
+      asianCountries.map((c) => ({
+        value: c.name,
+        label: `${c.flag ? `${c.flag} ` : ''}${c.name}`,
+        isoCode: c.isoCode,
+      })),
+    [asianCountries]
+  );
+
+  const matchedCountry = useMemo(
+    () =>
+      asianCountries.find(
+        (c) => c.name.toLowerCase() === (formData.country || '').trim().toLowerCase()
+      ) || null,
+    [asianCountries, formData.country]
+  );
+
+  const countryStates = useMemo(() => {
+    if (!matchedCountry) return [];
+    return [...State.getStatesOfCountry(matchedCountry.isoCode)].sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  }, [matchedCountry]);
+
   const stateOptions = useMemo(
-    () => indiaStates.map((s) => ({ value: s.name, label: s.name, isoCode: s.isoCode })),
-    [indiaStates]
+    () =>
+      countryStates.map((s) => ({
+        value: s.name,
+        label: s.name,
+        isoCode: s.isoCode,
+      })),
+    [countryStates]
   );
 
   const matchedState = useMemo(
-    () => indiaStates.find((s) => s.name.toLowerCase() === formData.state.trim().toLowerCase()) || null,
-    [indiaStates, formData.state]
+    () =>
+      countryStates.find(
+        (s) => s.name.toLowerCase() === formData.state.trim().toLowerCase()
+      ) || null,
+    [countryStates, formData.state]
   );
 
   const stateCities = useMemo(() => {
-    if (!matchedState) return [];
-    const raw = City.getCitiesOfState('IN', matchedState.isoCode);
+    if (!matchedCountry || !matchedState) return [];
+    const raw = City.getCitiesOfState(matchedCountry.isoCode, matchedState.isoCode);
     return Array.from(new Set(raw.map((c) => c.name))).sort((a, b) => a.localeCompare(b));
-  }, [matchedState]);
+  }, [matchedCountry, matchedState]);
 
-  const allIndiaCityOptions = useMemo(() => {
-    const stateByCode = Object.fromEntries(indiaStates.map((s) => [s.isoCode, s.name]));
+  const allCountryCityOptions = useMemo(() => {
+    if (!matchedCountry) return [];
+    const stateByCode = Object.fromEntries(countryStates.map((s) => [s.isoCode, s.name]));
     const seen = new Set();
     const list = [];
-    for (const c of City.getCitiesOfCountry('IN')) {
+    for (const c of City.getCitiesOfCountry(matchedCountry.isoCode)) {
       const key = `${c.name.toLowerCase()}__${c.stateCode}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -149,12 +195,12 @@ export default function OnboardMandir() {
       });
     }
     return list.sort((a, b) => a.cityName.localeCompare(b.cityName));
-  }, [indiaStates]);
+  }, [matchedCountry, countryStates]);
 
   const cityOptions = useMemo(() => {
     const manualOption = {
       value: MANUAL_CITY_VALUE,
-      label: '✏️ Enter City Manually (Not in list)',
+      label: '✏️ Enter City / District Manually (Not in list)',
     };
 
     if (matchedState) {
@@ -171,14 +217,23 @@ export default function OnboardMandir() {
 
     const query = citySearchInput.trim().toLowerCase();
     if (query.length >= 2) {
-      const matches = allIndiaCityOptions
+      const matches = allCountryCityOptions
         .filter((opt) => opt.cityName.toLowerCase().includes(query))
         .slice(0, 80);
       return [manualOption, ...matches];
     }
 
     return [manualOption];
-  }, [matchedState, stateCities, citySearchInput, allIndiaCityOptions]);
+  }, [matchedState, stateCities, citySearchInput, allCountryCityOptions]);
+
+  const selectedCountryOption = useMemo(() => {
+    if (!formData.country?.trim()) return null;
+    return (
+      countryOptions.find(
+        (o) => o.value.toLowerCase() === formData.country.trim().toLowerCase()
+      ) || { value: formData.country, label: formData.country }
+    );
+  }, [formData.country, countryOptions]);
 
   const selectedStateOption = useMemo(() => {
     if (!formData.state.trim()) return null;
@@ -195,18 +250,35 @@ export default function OnboardMandir() {
     return { value: formData.city, label: formData.city };
   }, [formData.city, isManualCity]);
 
+  const handleCountrySelect = (option) => {
+    const nextCountry = option ? option.value : '';
+    setIsManualCity(false);
+    setCitySearchInput('');
+    setFormData((prev) => ({
+      ...prev,
+      country: nextCountry,
+      state: '',
+      city: '',
+    }));
+  };
+
   const handleStateSelect = (option) => {
     const nextState = option ? option.value : '';
     setFormData((prev) => {
       if (!nextState) {
         return { ...prev, state: '', city: isManualCity ? prev.city : '' };
       }
-      const nextMatchedState = indiaStates.find(
+      const nextMatchedState = countryStates.find(
         (s) => s.name.toLowerCase() === nextState.toLowerCase()
       );
-      const validCities = nextMatchedState
-        ? new Set(City.getCitiesOfState('IN', nextMatchedState.isoCode).map((c) => c.name.toLowerCase()))
-        : new Set();
+      const validCities =
+        matchedCountry && nextMatchedState
+          ? new Set(
+              City.getCitiesOfState(matchedCountry.isoCode, nextMatchedState.isoCode).map((c) =>
+                c.name.toLowerCase()
+              )
+            )
+          : new Set();
       const keepCity = isManualCity || (prev.city && validCities.has(prev.city.trim().toLowerCase()));
       return {
         ...prev,
@@ -372,10 +444,21 @@ export default function OnboardMandir() {
       const fullAddress = data.display_name || '';
       const rawCity = addressDetails.city || addressDetails.town || addressDetails.village || addressDetails.county || '';
       const rawState = addressDetails.state || '';
+      const rawCountry = addressDetails.country || '';
+      const rawCountryCode = (addressDetails.country_code || '').toUpperCase();
       const pincode = addressDetails.postcode || '';
 
+      const matchedCountryEntry =
+        asianCountries.find((c) => c.isoCode === rawCountryCode) ||
+        asianCountries.find((c) => c.name.toLowerCase() === rawCountry.trim().toLowerCase()) ||
+        null;
+      const country = matchedCountryEntry ? matchedCountryEntry.name : (rawCountry || 'India');
+
+      const resolvedCountryStates = matchedCountryEntry
+        ? State.getStatesOfCountry(matchedCountryEntry.isoCode)
+        : [];
       const normalizedStateQuery = rawState.replace(/^nct of\s+/i, '').trim().toLowerCase();
-      const matchedStateEntry = indiaStates.find(
+      const matchedStateEntry = resolvedCountryStates.find(
         (s) => s.name.toLowerCase() === normalizedStateQuery || s.name.toLowerCase() === rawState.trim().toLowerCase()
       );
       const state = matchedStateEntry ? matchedStateEntry.name : rawState;
@@ -383,10 +466,11 @@ export default function OnboardMandir() {
       let city = rawCity;
       let shouldUseManualCity = false;
       if (rawCity) {
-        if (matchedStateEntry) {
-          const matchedCityEntry = City.getCitiesOfState('IN', matchedStateEntry.isoCode).find(
-            (c) => c.name.toLowerCase() === rawCity.trim().toLowerCase()
-          );
+        if (matchedCountryEntry && matchedStateEntry) {
+          const matchedCityEntry = City.getCitiesOfState(
+            matchedCountryEntry.isoCode,
+            matchedStateEntry.isoCode
+          ).find((c) => c.name.toLowerCase() === rawCity.trim().toLowerCase());
           if (matchedCityEntry) {
             city = matchedCityEntry.name;
           } else {
@@ -403,6 +487,7 @@ export default function OnboardMandir() {
         ...prev,
         latitude: lat.toString(),
         longitude: lng.toString(),
+        country: country,
         address: fullAddress,
         city: city,
         state: state,
@@ -410,7 +495,7 @@ export default function OnboardMandir() {
       }));
 
       setFetchedLocationDetails({
-        lat, lng, fullAddress, city, state, pincode
+        lat, lng, fullAddress, country, city, state, pincode
       });
 
       Swal.fire({
@@ -819,8 +904,9 @@ export default function OnboardMandir() {
                 <div className="mt-4 p-4 bg-white rounded-xl border border-gold/20 shadow-sm">
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Fetched Details</h4>
                   <p className="text-sm text-maroon-darker/80 mb-1"><strong>Address:</strong> {fetchedLocationDetails.fullAddress}</p>
-                  <div className="flex gap-4 text-sm text-maroon-darker/70">
-                    <p><strong>City:</strong> {fetchedLocationDetails.city}</p>
+                  <div className="flex flex-wrap gap-4 text-sm text-maroon-darker/70">
+                    {fetchedLocationDetails.country && <p><strong>Country:</strong> {fetchedLocationDetails.country}</p>}
+                    <p><strong>City / District:</strong> {fetchedLocationDetails.city}</p>
                     <p><strong>State:</strong> {fetchedLocationDetails.state}</p>
                     <p><strong>PIN:</strong> {fetchedLocationDetails.pincode}</p>
                   </div>
@@ -828,20 +914,20 @@ export default function OnboardMandir() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="md:col-span-2">
                 <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Full Address *</label>
                 <input type="text" name="address" value={formData.address} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="Street address, locality..." />
               </div>
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Country (Asia) *</label>
                 <Select
-                  options={stateOptions}
-                  value={selectedStateOption}
-                  onChange={handleStateSelect}
+                  options={countryOptions}
+                  value={selectedCountryOption}
+                  onChange={handleCountrySelect}
                   isClearable
                   isSearchable
-                  placeholder="Select State..."
+                  placeholder="Select Asian Country..."
                   className="text-sm"
                   classNamePrefix="select"
                   styles={locationSelectStyles}
@@ -849,8 +935,35 @@ export default function OnboardMandir() {
                 />
               </div>
               <div>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
+                {matchedCountry && stateOptions.length === 0 ? (
+                  <input
+                    type="text"
+                    name="state"
+                    value={formData.state}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none"
+                    placeholder="Enter state / province..."
+                  />
+                ) : (
+                  <Select
+                    options={stateOptions}
+                    value={selectedStateOption}
+                    onChange={handleStateSelect}
+                    isClearable
+                    isSearchable
+                    isDisabled={!matchedCountry}
+                    placeholder={matchedCountry ? 'Select State...' : 'Select Country first...'}
+                    className="text-sm"
+                    classNamePrefix="select"
+                    styles={locationSelectStyles}
+                    menuPosition="fixed"
+                  />
+                )}
+              </div>
+              <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-bold text-maroon-darker/80">City *</label>
+                  <label className="block text-sm font-bold text-maroon-darker/80">City / District *</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -869,7 +982,7 @@ export default function OnboardMandir() {
                     value={formData.city}
                     onChange={handleChange}
                     className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none"
-                    placeholder="Enter city / town / village..."
+                    placeholder="Enter city / district / town..."
                   />
                 ) : (
                   <Select
@@ -890,7 +1003,14 @@ export default function OnboardMandir() {
                     }}
                     isClearable
                     isSearchable
-                    placeholder={matchedState ? 'Select City...' : 'Select state first or type city...'}
+                    isDisabled={!matchedCountry}
+                    placeholder={
+                      !matchedCountry
+                        ? 'Select Country first...'
+                        : matchedState
+                        ? 'Select City / District...'
+                        : 'Select state first or type city...'
+                    }
                     className="text-sm"
                     classNamePrefix="select"
                     styles={locationSelectStyles}

@@ -93,6 +93,7 @@ export const mandirDhamValidationSchema = Joi.object({
     train: Joi.string().allow('').trim(),
     air: Joi.string().allow('').trim(),
   }).optional(),
+  country: Joi.string().allow('').trim().optional(),
   address: Joi.string().required(),
   city: Joi.string().required(),
   state: Joi.string().required(),

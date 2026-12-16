@@ -42,6 +42,7 @@ const mandirSchema = new mongoose.Schema({
     air: { type: String, trim: true },
   },
   location: {
+    country: { type: String, trim: true, default: 'India' },
     address: { type: String, required: true },
     city: { type: String, required: true },
     state: { type: String, required: true },
