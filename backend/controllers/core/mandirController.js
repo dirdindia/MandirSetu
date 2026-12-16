@@ -106,8 +106,16 @@ const buildMandirFilter = (query) => {
   const filter = {};
   const andConditions = [];
 
-  if (query.sect && query.sect !== 'all') {
-    filter.category = query.sect;
+  const categoryFilter = query.sect || query.category;
+  if (categoryFilter && categoryFilter !== 'all') {
+    const normalizedCat = categoryFilter.trim().toLowerCase();
+    if (normalizedCat === 'shaktipith') {
+      filter.category = { $regex: /^\s*(shaktipith|shakti)\s*$/i };
+    } else {
+      filter.category = {
+        $regex: new RegExp(`^\\s*${escapeRegex(categoryFilter.trim())}\\s*$`, 'i')
+      };
+    }
   }
   if (query.dham) {
     filter.dham = query.dham;

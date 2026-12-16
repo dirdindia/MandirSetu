@@ -49,7 +49,7 @@ const mandirSchema = new mongoose.Schema({
     pincode: { type: String, required: true },
   },
   contact: {
-    phone: { type: String, required: true },
+    phone: { type: String, trim: true, default: '' },
     email: { type: String, trim: true, lowercase: true },
     website: { type: String, trim: true },
   },

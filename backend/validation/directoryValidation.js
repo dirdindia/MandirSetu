@@ -98,7 +98,7 @@ export const mandirDhamValidationSchema = Joi.object({
   city: Joi.string().required(),
   state: Joi.string().required(),
   pincode: Joi.string().required(),
-  phone: Joi.string().required(),
+  phone: Joi.string().allow('').trim().optional(),
   email: Joi.string().email().allow('').trim(),
   website: Joi.string().allow('').trim(),
   profilePic: Joi.string().allow(''),

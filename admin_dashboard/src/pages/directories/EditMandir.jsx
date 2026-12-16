@@ -8,6 +8,10 @@ import {
 } from 'lucide-react';
 import OpenLocationCode from 'open-location-code';
 import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
+import LocationSelectorFields, {
+  isKnownLibraryCity,
+  resolveAsianLocationFromAddress,
+} from '../../components/LocationSelectorFields';
 
 export default function EditMandir() {
   const { id } = useParams();
@@ -17,12 +21,14 @@ export default function EditMandir() {
   const [uploadingField, setUploadingField] = useState("");
   const [quickLocationInput, setQuickLocationInput] = useState("");
   const [fetchedLocationDetails, setFetchedLocationDetails] = useState(null);
+  const [isManualCity, setIsManualCity] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
     establishedYear: '',
     mainDeity: '',
     description: '',
+    country: 'India',
     address: '',
     city: '',
     state: '',
@@ -35,7 +41,6 @@ export default function EditMandir() {
     profilePic: '',
     gallery: [],
     category: '',
-    schedule: { openTime: '', closeTime: '' },
     schedule: { openTime: '', closeTime: '' },
     howToReach: { bus: '', train: '', air: '' },
     bestTimeToVisit: [],
@@ -82,14 +87,19 @@ export default function EditMandir() {
       try {
         const response = await api.get(`/mandirs/${id}`);
         const mandir = response.data;
+        const loadedCountry = mandir.location?.country || 'India';
+        const loadedState = mandir.location?.state || '';
+        const loadedCity = mandir.location?.city || '';
+        setIsManualCity(Boolean(loadedCity && !isKnownLibraryCity(loadedCountry, loadedState, loadedCity)));
         setFormData({
           name: mandir.name || '',
           establishedYear: mandir.establishedYear || '',
           mainDeity: mandir.mainDeity || '',
           description: mandir.description || '',
+          country: loadedCountry,
           address: mandir.location?.address || '',
-          city: mandir.location?.city || '',
-          state: mandir.location?.state || '',
+          city: loadedCity,
+          state: loadedState,
           pincode: mandir.location?.pincode || '',
           latitude: mandir.geolocation?.latitude || '',
           longitude: mandir.geolocation?.longitude || '',
@@ -226,22 +236,23 @@ export default function EditMandir() {
 
       const addressDetails = data.address || {};
       const fullAddress = data.display_name || '';
-      const city = addressDetails.city || addressDetails.town || addressDetails.village || addressDetails.county || '';
-      const state = addressDetails.state || '';
-      const pincode = addressDetails.postcode || '';
+      const { country, state, city, pincode, shouldUseManualCity } =
+        resolveAsianLocationFromAddress(addressDetails);
 
+      setIsManualCity(shouldUseManualCity);
       setFormData(prev => ({
         ...prev,
         latitude: lat.toString(),
         longitude: lng.toString(),
+        country,
         address: fullAddress,
-        city: city,
-        state: state,
-        pincode: pincode
+        city,
+        state,
+        pincode
       }));
 
       setFetchedLocationDetails({
-        lat, lng, fullAddress, city, state, pincode
+        lat, lng, fullAddress, country, city, state, pincode
       });
 
       Swal.fire({
@@ -616,8 +627,9 @@ export default function EditMandir() {
                 <div className="mt-4 p-4 bg-white rounded-xl border border-gold/20 shadow-sm">
                   <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Fetched Details</h4>
                   <p className="text-sm text-maroon-darker/80 mb-1"><strong>Address:</strong> {fetchedLocationDetails.fullAddress}</p>
-                  <div className="flex gap-4 text-sm text-maroon-darker/70">
-                    <p><strong>City:</strong> {fetchedLocationDetails.city}</p>
+                  <div className="flex flex-wrap gap-4 text-sm text-maroon-darker/70">
+                    {fetchedLocationDetails.country && <p><strong>Country:</strong> {fetchedLocationDetails.country}</p>}
+                    <p><strong>City / District:</strong> {fetchedLocationDetails.city}</p>
                     <p><strong>State:</strong> {fetchedLocationDetails.state}</p>
                     <p><strong>PIN:</strong> {fetchedLocationDetails.pincode}</p>
                   </div>
@@ -625,25 +637,24 @@ export default function EditMandir() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="md:col-span-2">
                 <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Full Address *</label>
                 <input type="text" name="address" value={formData.address} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="Street address, locality..." />
               </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">City *</label>
-                <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Varanasi" />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
-                <input type="text" name="state" value={formData.state} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. Uttar Pradesh" />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Pincode *</label>
-                <input type="text" name="pincode" value={formData.pincode} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. 221001" />
-              </div>
+
+              <LocationSelectorFields
+                country={formData.country}
+                state={formData.state}
+                city={formData.city}
+                pincode={formData.pincode}
+                onFieldsChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                onInputChange={handleChange}
+                isManualCity={isManualCity}
+                setIsManualCity={setIsManualCity}
+              />
               
-              <div className="md:col-span-3 mt-4 p-5 bg-orange-50 border border-gold/20 rounded-2xl">
+              <div className="md:col-span-2 mt-4 p-5 bg-orange-50 border border-gold/20 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h4 className="font-bold text-maroon flex items-center gap-2"><Map size={18}/> Geolocation (Required)</h4>
@@ -665,7 +676,7 @@ export default function EditMandir() {
                 </div>
               </div>
 
-              <div className="md:col-span-3 mt-6 border-t border-gold/20 pt-6">
+              <div className="md:col-span-2 mt-6 border-t border-gold/20 pt-6">
                 <h4 className="text-lg font-bold text-maroon mb-4">How to Reach</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
@@ -755,7 +766,7 @@ export default function EditMandir() {
             <h3 className="text-xl font-bold text-maroon mb-6 border-b pb-2">Contact Info & Review</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Phone Number *</label>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Phone Number (Optional)</label>
                 <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9876543210" />
               </div>
               <div>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Eye, Edit, Trash2, Search, X, RotateCcw } from 'lucide-react';
 import axiosInstance from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
+import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
 
 export default function MandirList() {
   const [mandirs, setMandirs] = useState([]);
@@ -13,6 +14,7 @@ export default function MandirList() {
 
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
@@ -49,6 +51,7 @@ export default function MandirList() {
     try {
       setLoading(true);
       const params = new URLSearchParams({ page: String(page), limit: '10' });
+      if (selectedCategory) params.set('category', selectedCategory);
       if (selectedCountry) params.set('country', selectedCountry);
       if (selectedState) params.set('state', selectedState);
       if (selectedCity) params.set('city', selectedCity);
@@ -75,7 +78,7 @@ export default function MandirList() {
     } finally {
       setLoading(false);
     }
-  }, [page, selectedCountry, selectedState, selectedCity, searchQuery]);
+  }, [page, selectedCategory, selectedCountry, selectedState, selectedCity, searchQuery]);
 
   useEffect(() => {
     fetchMandirs();
@@ -113,8 +116,21 @@ export default function MandirList() {
   }, [matchedCountry, locations.states, locations.allCities, selectedState]);
 
   const hasActiveFilters = Boolean(
-    searchInput.trim() || selectedCountry || selectedState || selectedCity
+    searchInput.trim() || selectedCategory || selectedCountry || selectedState || selectedCity
   );
+
+  const categoryLabelMap = useMemo(
+    () => ({
+      ...Object.fromEntries(MANDIR_CATEGORIES.map((c) => [c.value.toLowerCase(), c.label])),
+      shakti: 'Shaktipith',
+    }),
+    []
+  );
+
+  const handleCategoryChange = (value) => {
+    setSelectedCategory(value);
+    setPage(1);
+  };
 
   const handleCountryChange = (value) => {
     setSelectedCountry(value);
@@ -137,6 +153,7 @@ export default function MandirList() {
   const handleResetFilters = () => {
     setSearchInput('');
     setSearchQuery('');
+    setSelectedCategory('');
     setSelectedCountry('');
     setSelectedState('');
     setSelectedCity('');
@@ -189,9 +206,9 @@ export default function MandirList() {
         </div>
       </div>
 
-      {/* Search & Location Filters */}
+      {/* Search, Category & Location Filters */}
       <div className="bg-white rounded-2xl shadow-sm border border-gold/20 p-4 mb-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div className="sm:col-span-2 lg:col-span-2">
             <label className="block text-xs font-bold text-maroon-darker/70 uppercase tracking-wider mb-1.5">
               Search
@@ -216,6 +233,24 @@ export default function MandirList() {
                 </button>
               )}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-maroon-darker/70 uppercase tracking-wider mb-1.5">
+              Category
+            </label>
+            <select
+              value={selectedCategory}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className="w-full px-3 py-2.5 bg-premium border border-gold/30 rounded-xl text-sm text-maroon-darker focus:ring-2 focus:ring-maroon focus:outline-none"
+            >
+              <option value="">All Categories</option>
+              {MANDIR_CATEGORIES.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -291,6 +326,7 @@ export default function MandirList() {
             <thead>
               <tr className="bg-premium/50 border-b border-gold/20 text-gold text-xs uppercase tracking-wider font-bold">
                 <th className="p-4">Mandir Name</th>
+                <th className="p-4">Category</th>
                 <th className="p-4">Location</th>
                 <th className="p-4">Main Deity</th>
                 <th className="p-4">Phone</th>
@@ -300,11 +336,11 @@ export default function MandirList() {
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="p-8 text-center text-gold">Loading mandirs...</td>
+                  <td colSpan="6" className="p-8 text-center text-gold">Loading mandirs...</td>
                 </tr>
               ) : mandirs.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="p-8 text-center text-gold">No mandirs found.</td>
+                  <td colSpan="6" className="p-8 text-center text-gold">No mandirs found.</td>
                 </tr>
               ) : (
                 mandirs.map((mandir) => (
@@ -319,12 +355,17 @@ export default function MandirList() {
                         )}
                       </div>
                     </td>
+                    <td className="p-4 text-maroon-darker/80">
+                      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gold/15 text-maroon border border-gold/25">
+                        {categoryLabelMap[(mandir.category || '').toLowerCase()] || mandir.category || '—'}
+                      </span>
+                    </td>
                     <td className="p-4 text-maroon-darker/70">
                       <div>{[mandir.location?.city, mandir.location?.state].filter(Boolean).join(', ')}</div>
                       <div className="text-xs text-maroon-darker/50">{mandir.location?.country || 'India'}</div>
                     </td>
                     <td className="p-4 text-maroon-darker/70">{mandir.mainDeity}</td>
-                    <td className="p-4 text-maroon-darker/70">{mandir.contact?.phone}</td>
+                    <td className="p-4 text-maroon-darker/70">{mandir.contact?.phone || '—'}</td>
                     <td className="p-4 text-center">
                       <div className="flex justify-center items-center gap-2">
                         <button

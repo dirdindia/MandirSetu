@@ -1,67 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import api from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
-import Select from 'react-select';
-import { Country, State, City } from 'country-state-city';
 import { 
   Landmark, MapPin, Phone, Image as ImageIcon, 
   ChevronRight, ChevronLeft, Save, Map, UploadCloud, Loader2, Search, X
 } from 'lucide-react';
 import OpenLocationCode from 'open-location-code';
 import { MANDIR_CATEGORIES } from '../../constants/mandirCategories';
-
-const MANUAL_CITY_VALUE = '__MANUAL__';
-
-const ASIAN_COUNTRY_CODES = new Set([
-  'AF', 'AM', 'AZ', 'BH', 'BD', 'BT', 'BN', 'KH', 'CN', 'CY',
-  'GE', 'HK', 'IN', 'ID', 'IR', 'IQ', 'IL', 'JP', 'JO', 'KZ',
-  'KW', 'KG', 'LA', 'LB', 'MO', 'MY', 'MV', 'MN', 'MM', 'NP',
-  'KP', 'OM', 'PK', 'PS', 'PH', 'QA', 'SA', 'SG', 'KR', 'LK',
-  'SY', 'TW', 'TJ', 'TH', 'TL', 'TR', 'TM', 'AE', 'UZ', 'VN', 'YE',
-]);
-
-const locationSelectStyles = {
-  control: (base, state) => ({
-    ...base,
-    minHeight: '50px',
-    borderRadius: '0.75rem',
-    backgroundColor: '#fdfbf7',
-    borderColor: state.isFocused ? '#791916' : 'rgba(212, 175, 55, 0.3)',
-    boxShadow: state.isFocused ? '0 0 0 2px #791916' : 'none',
-    '&:hover': {
-      borderColor: state.isFocused ? '#791916' : 'rgba(212, 175, 55, 0.5)',
-    },
-    paddingLeft: '0.35rem',
-    cursor: 'pointer',
-  }),
-  menu: (base) => ({
-    ...base,
-    borderRadius: '0.75rem',
-    overflow: 'hidden',
-    zIndex: 60,
-    border: '1px solid rgba(212, 175, 55, 0.25)',
-    boxShadow: '0 10px 25px -5px rgba(58, 13, 10, 0.12)',
-  }),
-  option: (base, state) => ({
-    ...base,
-    backgroundColor: state.isSelected
-      ? '#791916'
-      : state.isFocused
-      ? 'rgba(212, 175, 55, 0.15)'
-      : 'transparent',
-    color: state.isSelected ? '#ffffff' : '#3a0d0a',
-    fontWeight: state.data?.value === MANUAL_CITY_VALUE ? '700' : '500',
-    cursor: 'pointer',
-  }),
-  singleValue: (base) => ({
-    ...base,
-    color: '#3a0d0a',
-  }),
-  placeholder: (base) => ({
-    ...base,
-    color: 'rgba(58, 13, 10, 0.45)',
-  }),
-};
+import LocationSelectorFields, { resolveAsianLocationFromAddress } from '../../components/LocationSelectorFields';
 
 const createInitialFormData = () => ({
   name: '',
@@ -104,7 +50,6 @@ export default function OnboardMandir() {
   const [fetchedLocationDetails, setFetchedLocationDetails] = useState(null);
   const [dhams, setDhams] = useState([]);
   const [isManualCity, setIsManualCity] = useState(false);
-  const [citySearchInput, setCitySearchInput] = useState("");
 
   React.useEffect(() => {
     const fetchDhams = async () => {
@@ -119,197 +64,6 @@ export default function OnboardMandir() {
   }, []);
 
   const [formData, setFormData] = useState(createInitialFormData);
-
-  const asianCountries = useMemo(
-    () =>
-      Country.getAllCountries()
-        .filter((c) => ASIAN_COUNTRY_CODES.has(c.isoCode))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    []
-  );
-
-  const countryOptions = useMemo(
-    () =>
-      asianCountries.map((c) => ({
-        value: c.name,
-        label: `${c.flag ? `${c.flag} ` : ''}${c.name}`,
-        isoCode: c.isoCode,
-      })),
-    [asianCountries]
-  );
-
-  const matchedCountry = useMemo(
-    () =>
-      asianCountries.find(
-        (c) => c.name.toLowerCase() === (formData.country || '').trim().toLowerCase()
-      ) || null,
-    [asianCountries, formData.country]
-  );
-
-  const countryStates = useMemo(() => {
-    if (!matchedCountry) return [];
-    return [...State.getStatesOfCountry(matchedCountry.isoCode)].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-  }, [matchedCountry]);
-
-  const stateOptions = useMemo(
-    () =>
-      countryStates.map((s) => ({
-        value: s.name,
-        label: s.name,
-        isoCode: s.isoCode,
-      })),
-    [countryStates]
-  );
-
-  const matchedState = useMemo(
-    () =>
-      countryStates.find(
-        (s) => s.name.toLowerCase() === formData.state.trim().toLowerCase()
-      ) || null,
-    [countryStates, formData.state]
-  );
-
-  const stateCities = useMemo(() => {
-    if (!matchedCountry || !matchedState) return [];
-    const raw = City.getCitiesOfState(matchedCountry.isoCode, matchedState.isoCode);
-    return Array.from(new Set(raw.map((c) => c.name))).sort((a, b) => a.localeCompare(b));
-  }, [matchedCountry, matchedState]);
-
-  const allCountryCityOptions = useMemo(() => {
-    if (!matchedCountry) return [];
-    const stateByCode = Object.fromEntries(countryStates.map((s) => [s.isoCode, s.name]));
-    const seen = new Set();
-    const list = [];
-    for (const c of City.getCitiesOfCountry(matchedCountry.isoCode)) {
-      const key = `${c.name.toLowerCase()}__${c.stateCode}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const stateName = stateByCode[c.stateCode] || '';
-      list.push({
-        value: c.name,
-        label: stateName ? `${c.name} (${stateName})` : c.name,
-        cityName: c.name,
-        stateName,
-      });
-    }
-    return list.sort((a, b) => a.cityName.localeCompare(b.cityName));
-  }, [matchedCountry, countryStates]);
-
-  const cityOptions = useMemo(() => {
-    const manualOption = {
-      value: MANUAL_CITY_VALUE,
-      label: '✏️ Enter City / District Manually (Not in list)',
-    };
-
-    if (matchedState) {
-      return [
-        manualOption,
-        ...stateCities.map((cityName) => ({
-          value: cityName,
-          label: cityName,
-          cityName,
-          stateName: matchedState.name,
-        })),
-      ];
-    }
-
-    const query = citySearchInput.trim().toLowerCase();
-    if (query.length >= 2) {
-      const matches = allCountryCityOptions
-        .filter((opt) => opt.cityName.toLowerCase().includes(query))
-        .slice(0, 80);
-      return [manualOption, ...matches];
-    }
-
-    return [manualOption];
-  }, [matchedState, stateCities, citySearchInput, allCountryCityOptions]);
-
-  const selectedCountryOption = useMemo(() => {
-    if (!formData.country?.trim()) return null;
-    return (
-      countryOptions.find(
-        (o) => o.value.toLowerCase() === formData.country.trim().toLowerCase()
-      ) || { value: formData.country, label: formData.country }
-    );
-  }, [formData.country, countryOptions]);
-
-  const selectedStateOption = useMemo(() => {
-    if (!formData.state.trim()) return null;
-    return (
-      stateOptions.find((o) => o.value.toLowerCase() === formData.state.trim().toLowerCase()) || {
-        value: formData.state,
-        label: formData.state,
-      }
-    );
-  }, [formData.state, stateOptions]);
-
-  const selectedCityOption = useMemo(() => {
-    if (isManualCity || !formData.city.trim()) return null;
-    return { value: formData.city, label: formData.city };
-  }, [formData.city, isManualCity]);
-
-  const handleCountrySelect = (option) => {
-    const nextCountry = option ? option.value : '';
-    setIsManualCity(false);
-    setCitySearchInput('');
-    setFormData((prev) => ({
-      ...prev,
-      country: nextCountry,
-      state: '',
-      city: '',
-    }));
-  };
-
-  const handleStateSelect = (option) => {
-    const nextState = option ? option.value : '';
-    setFormData((prev) => {
-      if (!nextState) {
-        return { ...prev, state: '', city: isManualCity ? prev.city : '' };
-      }
-      const nextMatchedState = countryStates.find(
-        (s) => s.name.toLowerCase() === nextState.toLowerCase()
-      );
-      const validCities =
-        matchedCountry && nextMatchedState
-          ? new Set(
-              City.getCitiesOfState(matchedCountry.isoCode, nextMatchedState.isoCode).map((c) =>
-                c.name.toLowerCase()
-              )
-            )
-          : new Set();
-      const keepCity = isManualCity || (prev.city && validCities.has(prev.city.trim().toLowerCase()));
-      return {
-        ...prev,
-        state: nextState,
-        city: keepCity ? prev.city : '',
-      };
-    });
-  };
-
-  const handleCitySelect = (option) => {
-    if (!option) {
-      setFormData((prev) => ({ ...prev, city: '' }));
-      return;
-    }
-    if (option.value === MANUAL_CITY_VALUE) {
-      const typed = citySearchInput.trim();
-      setIsManualCity(true);
-      setCitySearchInput('');
-      if (typed) {
-        setFormData((prev) => ({ ...prev, city: typed }));
-      }
-      return;
-    }
-    setIsManualCity(false);
-    setCitySearchInput('');
-    setFormData((prev) => ({
-      ...prev,
-      city: option.cityName || option.value,
-      state: prev.state || option.stateName || '',
-    }));
-  };
 
   const handleArrayChange = (field, index, value) => {
     const newArray = [...formData[field]];
@@ -442,56 +196,19 @@ export default function OnboardMandir() {
 
       const addressDetails = data.address || {};
       const fullAddress = data.display_name || '';
-      const rawCity = addressDetails.city || addressDetails.town || addressDetails.village || addressDetails.county || '';
-      const rawState = addressDetails.state || '';
-      const rawCountry = addressDetails.country || '';
-      const rawCountryCode = (addressDetails.country_code || '').toUpperCase();
-      const pincode = addressDetails.postcode || '';
-
-      const matchedCountryEntry =
-        asianCountries.find((c) => c.isoCode === rawCountryCode) ||
-        asianCountries.find((c) => c.name.toLowerCase() === rawCountry.trim().toLowerCase()) ||
-        null;
-      const country = matchedCountryEntry ? matchedCountryEntry.name : (rawCountry || 'India');
-
-      const resolvedCountryStates = matchedCountryEntry
-        ? State.getStatesOfCountry(matchedCountryEntry.isoCode)
-        : [];
-      const normalizedStateQuery = rawState.replace(/^nct of\s+/i, '').trim().toLowerCase();
-      const matchedStateEntry = resolvedCountryStates.find(
-        (s) => s.name.toLowerCase() === normalizedStateQuery || s.name.toLowerCase() === rawState.trim().toLowerCase()
-      );
-      const state = matchedStateEntry ? matchedStateEntry.name : rawState;
-
-      let city = rawCity;
-      let shouldUseManualCity = false;
-      if (rawCity) {
-        if (matchedCountryEntry && matchedStateEntry) {
-          const matchedCityEntry = City.getCitiesOfState(
-            matchedCountryEntry.isoCode,
-            matchedStateEntry.isoCode
-          ).find((c) => c.name.toLowerCase() === rawCity.trim().toLowerCase());
-          if (matchedCityEntry) {
-            city = matchedCityEntry.name;
-          } else {
-            shouldUseManualCity = true;
-          }
-        } else {
-          shouldUseManualCity = true;
-        }
-      }
+      const { country, state, city, pincode, shouldUseManualCity } =
+        resolveAsianLocationFromAddress(addressDetails);
 
       setIsManualCity(shouldUseManualCity);
-      setCitySearchInput('');
       setFormData(prev => ({
         ...prev,
         latitude: lat.toString(),
         longitude: lng.toString(),
-        country: country,
+        country,
         address: fullAddress,
-        city: city,
-        state: state,
-        pincode: pincode
+        city,
+        state,
+        pincode
       }));
 
       setFetchedLocationDetails({
@@ -593,7 +310,6 @@ export default function OnboardMandir() {
       // Reset form
       setFormData(createInitialFormData());
       setIsManualCity(false);
-      setCitySearchInput('');
       setFetchedLocationDetails(null);
       setQuickLocationInput('');
       setStep(1);
@@ -919,111 +635,19 @@ export default function OnboardMandir() {
                 <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Full Address *</label>
                 <input type="text" name="address" value={formData.address} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="Street address, locality..." />
               </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Country (Asia) *</label>
-                <Select
-                  options={countryOptions}
-                  value={selectedCountryOption}
-                  onChange={handleCountrySelect}
-                  isClearable
-                  isSearchable
-                  placeholder="Select Asian Country..."
-                  className="text-sm"
-                  classNamePrefix="select"
-                  styles={locationSelectStyles}
-                  menuPosition="fixed"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">State *</label>
-                {matchedCountry && stateOptions.length === 0 ? (
-                  <input
-                    type="text"
-                    name="state"
-                    value={formData.state}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none"
-                    placeholder="Enter state / province..."
-                  />
-                ) : (
-                  <Select
-                    options={stateOptions}
-                    value={selectedStateOption}
-                    onChange={handleStateSelect}
-                    isClearable
-                    isSearchable
-                    isDisabled={!matchedCountry}
-                    placeholder={matchedCountry ? 'Select State...' : 'Select Country first...'}
-                    className="text-sm"
-                    classNamePrefix="select"
-                    styles={locationSelectStyles}
-                    menuPosition="fixed"
-                  />
-                )}
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-bold text-maroon-darker/80">City / District *</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsManualCity((prev) => !prev);
-                      setCitySearchInput('');
-                    }}
-                    className="text-xs font-bold text-maroon hover:underline cursor-pointer"
-                  >
-                    {isManualCity ? 'Select from list' : 'Enter manually'}
-                  </button>
-                </div>
-                {isManualCity ? (
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none"
-                    placeholder="Enter city / district / town..."
-                  />
-                ) : (
-                  <Select
-                    options={cityOptions}
-                    value={selectedCityOption}
-                    onChange={handleCitySelect}
-                    inputValue={citySearchInput}
-                    onInputChange={(val, actionMeta) => {
-                      if (actionMeta.action === 'input-change') {
-                        setCitySearchInput(val);
-                      }
-                    }}
-                    filterOption={(option, rawInput) => {
-                      if (option.value === MANUAL_CITY_VALUE) return true;
-                      const q = rawInput.trim().toLowerCase();
-                      if (!q) return true;
-                      return option.label.toLowerCase().includes(q);
-                    }}
-                    isClearable
-                    isSearchable
-                    isDisabled={!matchedCountry}
-                    placeholder={
-                      !matchedCountry
-                        ? 'Select Country first...'
-                        : matchedState
-                        ? 'Select City / District...'
-                        : 'Select state first or type city...'
-                    }
-                    className="text-sm"
-                    classNamePrefix="select"
-                    styles={locationSelectStyles}
-                    menuPosition="fixed"
-                  />
-                )}
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Pincode *</label>
-                <input type="text" name="pincode" value={formData.pincode} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="e.g. 221001" />
-              </div>
-              
-              <div className="md:col-span-3 mt-4 p-5 bg-orange-50 border border-gold/20 rounded-2xl">
+
+              <LocationSelectorFields
+                country={formData.country}
+                state={formData.state}
+                city={formData.city}
+                pincode={formData.pincode}
+                onFieldsChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                onInputChange={handleChange}
+                isManualCity={isManualCity}
+                setIsManualCity={setIsManualCity}
+              />
+
+              <div className="md:col-span-2 mt-4 p-5 bg-orange-50 border border-gold/20 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h4 className="font-bold text-maroon flex items-center gap-2"><Map size={18}/> Geolocation (Required)</h4>
@@ -1045,7 +669,7 @@ export default function OnboardMandir() {
                 </div>
               </div>
 
-              <div className="md:col-span-3 mt-6 border-t border-gold/20 pt-6">
+              <div className="md:col-span-2 mt-6 border-t border-gold/20 pt-6">
                 <h4 className="text-lg font-bold text-maroon mb-4">How to Reach</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
@@ -1135,7 +759,7 @@ export default function OnboardMandir() {
             <h3 className="text-xl font-bold text-maroon mb-6 border-b pb-2">Contact Info & Review</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Phone Number *</label>
+                <label className="block text-sm font-bold text-maroon-darker/80 mb-2">Phone Number (Optional)</label>
                 <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 bg-premium border border-gold/30 rounded-xl focus:ring-2 focus:ring-maroon focus:outline-none" placeholder="+91 9876543210" />
               </div>
               <div>
