@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const LOCAL_API_URL = 'http://localhost:5000/api';
-const PROD_API_URL = 'https://mandirsetu.onrender.com/api';
+const PROD_API_URL = 'https://mandirsetu-ydkr.onrender.com/api';
 
 /**
  * Automatically selects the API base URL for local development vs. production,
